@@ -100,6 +100,7 @@ button{
   cursor:pointer;
 }
 button:active{opacity:.8}
+button:disabled{opacity:.6;cursor:wait}
 .progress{
   background:white;
   padding:17px;
@@ -174,74 +175,20 @@ footer{
 
   <section id="doingPanel" class="activity-panel">
     <p class="panel-intro">کارهای خوبی را که می‌خواهی انجام بدهی انتخاب کن:</p>
-    <div id="doingActivities">
-      <div class="activity"><input type="checkbox" class="task"><label>قرائت دعای سلامتی امام زمان (عج) در قنوت<small>در قنوت نماز</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>تلاوت روزانه قرآن کریم<small>چند آیه با توجه و تدبر</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>فرستادن ۱۰۰ صلوات<small>به نیت تعجیل در فرج</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>خواندن دعای عهد<small>تجدید پیمان با امام زمان (عج)</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>خواندن دعای فرج<small>با توجه به معنای دعا</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>صدقه برای سلامتی امام زمان (عج)<small>به نیت سلامتی و تعجیل در فرج</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>نماز اول وقت<small>تلاش برای خواندن نماز در اول وقت</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>خواندن نمازهای مستحبی<small>به اندازه توان و فرصت</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>خدمت به پدر و مادر<small>با محبت و احترام</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>خوش‌رفتاری با خانواده و دیگران<small>با صبر و مهربانی</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>کمک به همنوعان<small>هر کمک کوچک و ارزشمند</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>دلجویی از نیازمندان<small>توجه و مهربانی با افراد نیازمند</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>صله رحم<small>ارتباط و احوال‌پرسی از خویشاوندان</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>رعایت و جبران حق‌الناس<small>رعایت حقوق دیگران و جبران کوتاهی‌ها</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>مطالعه کتاب درباره امام زمان (عج)<small>افزایش شناخت و معرفت</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>مطالعه کتاب معاد<small>توجه به زندگی آخرت</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>مطالعه مطالب دینی و مهدوی<small>مطالعه روزانه و آگاهانه</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>یادگیری احکام شرعی<small>یادگیری و عمل به احکام</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>مشارکت در طرح یک درصد طلایی<small>همراهی در فعالیت طرح</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>افزودن عضو جدید به جمع یاران<small>دعوت همراه با احترام</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>معرفی امام زمان (عج) به دیگران<small>با بیان درست و مهربانانه</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>فعالیت فرهنگی<small>مشارکت در کارهای فرهنگی</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>دعوت دیگران به کارهای خیر<small>تشویق به نیکی و کار خیر</small></label></div>
-    </div>
-      <div class="activity"><input type="checkbox" class="task"><label>قرائت قرآن کریم<small>چند آیه با توجه و تدبر</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>صدقه برای سلامتی امام زمان (عج)<small>به نیت سلامتی و تعجیل در فرج</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>خدمت به پدر و مادر یا دیگران<small>با یک کار خوب و محبت‌آمیز</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>فرستادن صلوات<small>به نیت تعجیل در فرج</small></label></div>
-    </div>
+    <div id="doingActivities"></div>
   </section>
 
   <section id="quittingPanel" class="activity-panel" hidden>
     <p class="panel-intro">عادت یا رفتاری را که تصمیم به ترک آن داری انتخاب کن. بدون سرزنش؛ هر روز فرصت تازه‌ای است.</p>
-    <div id="quittingActivities">
-      <div class="activity"><input type="checkbox" class="task"><label>دروغ<small>تمرین راست‌گویی</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>غیبت<small>مراقبت از زبان و آبروی دیگران</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>تهمت<small>پرهیز از نسبت ناروا به دیگران</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>تمسخر و تحقیر دیگران<small>رعایت احترام و کرامت افراد</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>بدگویی و سخن‌چینی<small>پرهیز از ایجاد کدورت</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>بدقولی<small>پایبندی به قول و قرار</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>بدرفتاری با پدر و مادر<small>رفتار همراه با احترام و مهربانی</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>آزار رساندن به دیگران<small>رعایت آسایش و حقوق دیگران</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>قضاوت عجولانه درباره دیگران<small>پرهیز از پیش‌داوری</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>عصبانیت و پرخاشگری<small>تمرین آرامش و کنترل واکنش</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>اسراف و زیاده‌روی<small>استفاده درست از نعمت‌ها</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>ترک نماز یا سهل‌انگاری در نماز<small>اهمیت دادن به نماز و وقت آن</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>نگاه حرام<small>مراقبت از نگاه</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>گوش دادن به محتوای حرام<small>انتخاب محتوای سالم</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>اتلاف وقت و بی‌برنامگی<small>استفاده بهتر از زمان</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>حسادت و کینه‌ورزی<small>تمرین خیرخواهی و گذشت</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>ناامیدی و یأس<small>تقویت امید و توکل</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>ضایع کردن حق دیگران<small>رعایت حقوق مردم</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>تضییع حقوق مالی مردم<small>امانت‌داری و پرداخت حقوق</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>خلف وعده<small>وفای به عهد</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>بی‌توجهی به نیازمندان<small>توجه و رسیدگی به افراد نیازمند</small></label></div>
-    </div>
-      <div class="activity"><input type="checkbox" class="task"><label>ترک دروغ<small>تمرین راست‌گویی</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>کنترل خشم<small>مکث و آرامش پیش از واکنش</small></label></div>
-      <div class="activity"><input type="checkbox" class="task"><label>پرهیز از اسراف<small>استفادهٔ درست از نعمت‌ها</small></label></div>
-    </div>
+    <div id="quittingActivities"></div>
   </section>
 
   <section class="progress">
     <p>انتخاب‌های امروز: <strong id="count">۰</strong></p>
     <div class="track"><div class="fill" id="fill"></div></div>
   </section>
-  <p class="storage-note">این نسخه برای تکمیل ظاهر و انتخاب فعالیت‌هاست؛ ذخیرهٔ دائمی و گزارش سوابق در مرحلهٔ اتصال پایگاه داده فعال می‌شود.</p>
+  <button type="button" id="saveActivitiesBtn">ثبت فعالیت‌های امروز</button>
+  <p id="saveStatus" class="storage-note" role="status" aria-live="polite">پس از انتخاب فعالیت‌ها، دکمه ثبت را بزنید.</p>
 
   <p class="note">هر قدم نیک، قدمی در مسیر بندگی خداوند است.<br>اللهم عجل لولیک الفرج</p>
 </main>
@@ -266,6 +213,7 @@ async function loginWithEitaa() {
     if (sessionError) throw sessionError;
     if (sessionData.session) {
       authStatus.textContent = 'ورود شما با موفقیت انجام شده است.';
+      await loadTodayLogs();
       return;
     }
 
@@ -300,6 +248,7 @@ async function loginWithEitaa() {
     if (!verified.session) throw new Error('نشست کاربری ایجاد نشد.');
 
     authStatus.textContent = 'ورود شما با موفقیت انجام شد. خدا قوت!';
+    await loadTodayLogs();
   } catch (error) {
     console.error('Eitaa login error:', error);
     authStatus.textContent = 'ورود انجام نشد. لطفاً بعداً دوباره تلاش کنید.';
@@ -316,14 +265,162 @@ function showTab(tab){
   document.getElementById('quittingTab').classList.toggle('active',!doing);
 }
 
+const activityMap = new Map();
+let savedActivityIds = new Set();
+
 function updateProgress(){
-  const tasks = document.querySelectorAll('.task');
-  const done = [...tasks].filter(t=>t.checked).length;
-  document.getElementById('count').textContent = done.toLocaleString('fa-IR');
-  document.getElementById('fill').style.width = (tasks.length ? done/tasks.length*100 : 0)+'%';
+  const tasks = [...document.querySelectorAll('.task')];
+  const selected = tasks.filter(t => t.checked).length;
+  document.getElementById('count').textContent = selected.toLocaleString('fa-IR');
+  document.getElementById('fill').style.width = (tasks.length ? selected / tasks.length * 100 : 0) + '%';
 }
 
-document.querySelectorAll('.task').forEach(t=>t.addEventListener('change',updateProgress));
+function renderActivities(items){
+  const doing = document.getElementById('doingActivities');
+  const quitting = document.getElementById('quittingActivities');
+  doing.replaceChildren();
+  quitting.replaceChildren();
+  activityMap.clear();
+
+  items.forEach(item => {
+    activityMap.set(String(item.id), item);
+    const card = document.createElement('div');
+    card.className = 'activity';
+
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = 'task';
+    input.dataset.activityId = String(item.id);
+    input.id = 'activity-' + item.id;
+    input.addEventListener('change', updateProgress);
+
+    const label = document.createElement('label');
+    label.htmlFor = input.id;
+    label.append(document.createTextNode(item.title));
+    if (item.description) {
+      const small = document.createElement('small');
+      small.textContent = item.description;
+      label.appendChild(small);
+    }
+
+    card.append(input, label);
+    (item.category === 'doing' ? doing : quitting).appendChild(card);
+  });
+  updateProgress();
+}
+
+async function loadActivities(){
+  const { data, error } = await supabaseClient
+    .from('activities')
+    .select('id, title, description, category')
+    .eq('active', true)
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    console.error('Load activities error:', error);
+    document.getElementById('saveStatus').textContent = 'بارگذاری فعالیت‌ها انجام نشد. اتصال اینترنت را بررسی کنید.';
+    return;
+  }
+  renderActivities(data || []);
+}
+
+function getLocalActivityDate(){
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
+}
+
+async function loadTodayLogs(){
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) return;
+
+  const { data, error } = await supabaseClient
+    .from('daily_logs')
+    .select('activity_id')
+    .eq('user_id', userData.user.id)
+    .eq('activity_date', getLocalActivityDate());
+
+  if (error) {
+    console.error('Load daily logs error:', error);
+    document.getElementById('saveStatus').textContent = 'بارگذاری سوابق امروز انجام نشد.';
+    return;
+  }
+
+  savedActivityIds = new Set((data || []).map(row => String(row.activity_id)));
+  document.querySelectorAll('.task').forEach(input => {
+    input.checked = savedActivityIds.has(input.dataset.activityId);
+  });
+  updateProgress();
+  document.getElementById('saveStatus').textContent = 'سوابق امروز بارگذاری شد. می‌توانید انتخاب‌ها را ثبت یا اصلاح کنید.';
+}
+
+async function saveTodayActivities(){
+  const button = document.getElementById('saveActivitiesBtn');
+  const status = document.getElementById('saveStatus');
+  if (button.disabled) return;
+
+  button.disabled = true;
+  status.textContent = 'در حال ثبت فعالیت‌ها...';
+  try {
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    if (!userData.user) {
+      status.textContent = 'برای ثبت فعالیت، ابتدا برنامک را از داخل ایتا باز کنید و وارد شوید.';
+      return;
+    }
+
+    const userId = userData.user.id;
+    const activityDate = getLocalActivityDate();
+    const selectedIds = new Set(
+      [...document.querySelectorAll('.task:checked')].map(input => input.dataset.activityId)
+    );
+
+    const { data: currentRows, error: readError } = await supabaseClient
+      .from('daily_logs')
+      .select('activity_id')
+      .eq('user_id', userId)
+      .eq('activity_date', activityDate);
+    if (readError) throw readError;
+
+    const currentIds = new Set((currentRows || []).map(row => String(row.activity_id)));
+    const toInsert = [...selectedIds]
+      .filter(id => !currentIds.has(id))
+      .map(id => ({
+        user_id: userId,
+        activity_id: Number(id),
+        activity_date: activityDate
+      }));
+    const toDelete = [...currentIds].filter(id => !selectedIds.has(id));
+
+    if (toInsert.length) {
+      const { error: insertError } = await supabaseClient.from('daily_logs').insert(toInsert);
+      if (insertError) throw insertError;
+    }
+
+    if (toDelete.length) {
+      const { error: deleteError } = await supabaseClient
+        .from('daily_logs')
+        .delete()
+        .eq('user_id', userId)
+        .eq('activity_date', activityDate)
+        .in('activity_id', toDelete.map(Number));
+      if (deleteError) throw deleteError;
+    }
+
+    savedActivityIds = selectedIds;
+    status.textContent = 'فعالیت‌های امروز با موفقیت ثبت شد.';
+  } catch (error) {
+    console.error('Save activities error:', error);
+    status.textContent = 'ثبت انجام نشد. لطفاً دوباره تلاش کنید.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
+loadActivities();
 updateProgress();
 
 document.getElementById('today').textContent =
