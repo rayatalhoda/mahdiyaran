@@ -152,6 +152,10 @@ footer{
 .admin-actions .danger{background:#8b5147}
 .admin-actions .muted{background:#68776c}
 .storage-note{font-size:11px;color:#7c887e;line-height:2;text-align:center;margin:12px 4px}
+.report-day{background:white;border:1px solid #e1e9df;border-radius:12px;padding:12px;margin:10px 0}
+.report-date{font-size:13px;font-weight:bold;color:#075c3c;margin-bottom:8px}
+.report-items{font-size:12px;line-height:2;color:#435448}
+.report-empty{font-size:12px;color:#778477;text-align:center;padding:12px}
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -197,6 +201,13 @@ footer{
   </section>
   <button type="button" id="saveActivitiesBtn">ثبت فعالیت‌های امروز</button>
   <p id="saveStatus" class="storage-note" role="status" aria-live="polite">پس از انتخاب فعالیت‌ها، دکمه ثبت را بزنید.</p>
+
+  <section class="activity-panel" id="myReportsPanel">
+    <h3 class="section-title">گزارش فعالیت‌های من</h3>
+    <p class="panel-intro">گزارش فقط برای حساب خودتان نمایش داده می‌شود.</p>
+    <button type="button" id="loadMyReportsBtn" class="muted" style="background:#68776c">نمایش سوابق من</button>
+    <div id="myReportsList" aria-live="polite"></div>
+  </section>
 
   <section id="adminPanel" class="activity-panel" hidden>
     <h3 class="section-title">مدیریت فعالیت‌ها (ویژه مدیر)</h3>
@@ -528,6 +539,62 @@ async function saveTodayActivities(){
   }
 }
 
+async function loadMyReports(){
+  const list = document.getElementById('myReportsList');
+  list.textContent = 'در حال دریافت سوابق...';
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) {
+    list.textContent = 'برای مشاهده سوابق، ابتدا از داخل ایتا وارد شوید.';
+    return;
+  }
+
+  const { data: logs, error: logsError } = await supabaseClient
+    .from('daily_logs')
+    .select('activity_id, activity_date')
+    .eq('user_id', userData.user.id)
+    .order('activity_date', { ascending: false });
+  if (logsError) {
+    console.error('Load personal reports error:', logsError);
+    list.textContent = 'دریافت سوابق انجام نشد. لطفاً دوباره تلاش کنید.';
+    return;
+  }
+  if (!logs || logs.length === 0) {
+    list.innerHTML = '<p class="report-empty">هنوز فعالیتی ثبت نکرده‌اید.</p>';
+    return;
+  }
+
+  const ids = [...new Set(logs.map(row => row.activity_id))];
+  const { data: activities, error: activitiesError } = await supabaseClient
+    .from('activities')
+    .select('id, title')
+    .in('id', ids);
+  if (activitiesError) console.error('Load report activity titles error:', activitiesError);
+  const titles = new Map((activities || []).map(item => [String(item.id), item.title]));
+  const grouped = new Map();
+  logs.forEach(row => {
+    if (!grouped.has(row.activity_date)) grouped.set(row.activity_date, []);
+    grouped.get(row.activity_date).push(titles.get(String(row.activity_id)) || 'فعالیت ثبت‌شده');
+  });
+
+  list.replaceChildren();
+  grouped.forEach((items, date) => {
+    const card = document.createElement('div');
+    card.className = 'report-day';
+    const heading = document.createElement('div');
+    heading.className = 'report-date';
+    const [year, month, day] = date.split('-').map(Number);
+    heading.textContent = new Intl.DateTimeFormat('fa-IR', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    }).format(new Date(year, month - 1, day, 12));
+    const details = document.createElement('div');
+    details.className = 'report-items';
+    details.textContent = items.map((title, index) => (index + 1) + '. ' + title).join('؛ ');
+    card.append(heading, details);
+    list.appendChild(card);
+  });
+}
+
+document.getElementById('loadMyReportsBtn').addEventListener('click', loadMyReports);
 document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
 loadActivities();
 updateProgress();
