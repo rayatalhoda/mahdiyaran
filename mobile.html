@@ -178,6 +178,8 @@ footer{
 .message-card{background:white;border:1px solid #e1e9df;border-radius:12px;padding:12px;margin:10px 0}
 .message-meta{font-size:11px;color:#778477;margin-bottom:7px;line-height:1.8}
 .message-body{font-size:13px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+
+#reportMonth[hidden], #reportYear[hidden], #reportCustomDates[hidden]{display:none !important}
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -654,27 +656,11 @@ function getLocalActivityDate(){
 }
 
 async function loadTodayLogs(){
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !userData.user) return;
-
-  const { data, error } = await supabaseClient
-    .from('daily_logs')
-    .select('activity_id')
-    .eq('user_id', userData.user.id)
-    .eq('activity_date', getLocalActivityDate());
-
-  if (error) {
-    console.error('Load daily logs error:', error);
-    document.getElementById('saveStatus').textContent = 'بارگذاری سوابق امروز انجام نشد.';
-    return;
-  }
-
-  savedActivityIds = new Set((data || []).map(row => String(row.activity_id)));
-  document.querySelectorAll('.task').forEach(input => {
-    input.checked = savedActivityIds.has(input.dataset.activityId);
-  });
+  // سوابق در بخش «سوابق من» نگهداری می‌شوند؛ تیک‌ها در هر ورود تازه خالی هستند.
+  document.querySelectorAll('.task').forEach(input => { input.checked = false; });
+  savedActivityIds = new Set();
   updateProgress();
-  document.getElementById('saveStatus').textContent = 'سوابق امروز بارگذاری شد. می‌توانید انتخاب‌ها را ثبت یا اصلاح کنید.';
+  document.getElementById('saveStatus').textContent = 'برای ثبت فعالیت‌های امروز، موارد دلخواه را انتخاب کنید.';
 }
 
 async function saveTodayActivities(){
@@ -697,6 +683,10 @@ async function saveTodayActivities(){
     const selectedIds = new Set(
       [...document.querySelectorAll('.task:checked')].map(input => input.dataset.activityId)
     );
+    if (selectedIds.size === 0) {
+      status.textContent = 'ابتدا دست‌کم یک فعالیت را انتخاب کنید.';
+      return;
+    }
 
     const { data: currentRows, error: readError } = await supabaseClient
       .from('daily_logs')
@@ -713,25 +703,16 @@ async function saveTodayActivities(){
         activity_id: Number(id),
         activity_date: activityDate
       }));
-    const toDelete = [...currentIds].filter(id => !selectedIds.has(id));
 
     if (toInsert.length) {
       const { error: insertError } = await supabaseClient.from('daily_logs').insert(toInsert);
       if (insertError) throw insertError;
     }
 
-    if (toDelete.length) {
-      const { error: deleteError } = await supabaseClient
-        .from('daily_logs')
-        .delete()
-        .eq('user_id', userId)
-        .eq('activity_date', activityDate)
-        .in('activity_id', toDelete.map(Number));
-      if (deleteError) throw deleteError;
-    }
-
-    savedActivityIds = selectedIds;
-    status.textContent = 'فعالیت‌های امروز با موفقیت ثبت شد.';
+    savedActivityIds = new Set([...currentIds, ...selectedIds]);
+    status.textContent = toInsert.length
+      ? 'فعالیت‌های انتخاب‌شده ثبت شد؛ سوابق قبلی هم محفوظ ماند.'
+      : 'این فعالیت‌ها قبلاً ثبت شده‌اند؛ سوابق شما محفوظ است.';
   } catch (error) {
     console.error('Save activities error:', error);
     status.textContent = 'ثبت انجام نشد. لطفاً دوباره تلاش کنید.';
