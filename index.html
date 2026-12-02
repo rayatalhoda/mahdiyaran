@@ -216,8 +216,16 @@ footer{
         <option value="year">گزارش سالانه</option>
         <option value="custom">بازه دلخواه</option>
       </select>
-      <input id="reportMonth" type="text" inputmode="numeric" placeholder="ماه شمسی (مثلاً ۱۴۰۵/۰۹)" aria-label="ماه گزارش به شمسی" hidden>
-      <input id="reportYear" type="text" inputmode="numeric" placeholder="سال شمسی (مثلاً ۱۴۰۵)" aria-label="سال گزارش به شمسی" hidden>
+      <div id="reportMonth" class="report-custom-dates" hidden>
+        <select id="reportMonthNumber" aria-label="ماه شمسی">
+          <option value="1">فروردین</option><option value="2">اردیبهشت</option><option value="3">خرداد</option>
+          <option value="4">تیر</option><option value="5">مرداد</option><option value="6">شهریور</option>
+          <option value="7">مهر</option><option value="8">آبان</option><option value="9">آذر</option>
+          <option value="10">دی</option><option value="11">بهمن</option><option value="12">اسفند</option>
+        </select>
+        <select id="reportMonthYear" aria-label="سال شمسی"></select>
+      </div>
+      <select id="reportYear" aria-label="سال گزارش به شمسی" hidden></select>
       <div id="reportCustomDates" class="report-custom-dates" hidden>
         <input id="reportStart" type="text" inputmode="numeric" placeholder="از تاریخ: ۱۴۰۵/۰۹/۰۱" aria-label="از تاریخ شمسی">
         <input id="reportEnd" type="text" inputmode="numeric" placeholder="تا تاریخ: ۱۴۰۵/۰۹/۳۰" aria-label="تا تاریخ شمسی">
@@ -618,6 +626,23 @@ function persianYearRange(value){
   return { from, to, year };
 }
 
+function populatePersianYearOptions(){
+  const today = new Date();
+  const parts = persianCalendarFormatter.formatToParts(today);
+  const currentYear = Number(parts.find(part => part.type === 'year').value);
+  ['reportMonthYear', 'reportYear'].forEach(id => {
+    const select = document.getElementById(id);
+    select.replaceChildren();
+    for (let year = currentYear; year >= currentYear - 15; year--) {
+      const option = document.createElement('option');
+      option.value = String(year);
+      option.textContent = year.toLocaleString('fa-IR');
+      select.appendChild(option);
+    }
+  });
+  const currentMonth = Number(parts.find(part => part.type === 'month').value);
+  document.getElementById('reportMonthNumber').value = String(currentMonth);
+}
 function updateReportFilterFields(){
   const period = document.getElementById('reportPeriod').value;
   document.getElementById('reportMonth').hidden = period !== 'month';
@@ -650,7 +675,8 @@ async function loadMyReports(){
   let logs = allLogs || [];
   let label = 'همه سوابق';
   if (period === 'month') {
-    const range = persianMonthRange(document.getElementById('reportMonth').value);
+    const monthValue = document.getElementById('reportMonthYear').value + '/' + document.getElementById('reportMonthNumber').value;
+    const range = persianMonthRange(monthValue);
     if (!range) { list.textContent = 'ماه را به شکل سال/ماه شمسی وارد کنید؛ مانند ۱۴۰۵/۰۹.'; return; }
     logs = logs.filter(row => row.activity_date >= range.from && row.activity_date <= range.to);
     label = 'گزارش ماهانه ' + range.label;
@@ -727,6 +753,7 @@ async function loadMyReports(){
   });
 }
 
+populatePersianYearOptions();
 document.getElementById('reportPeriod').addEventListener('change', updateReportFilterFields);
 updateReportFilterFields();
 document.getElementById('loadMyReportsBtn').addEventListener('click', loadMyReports);
