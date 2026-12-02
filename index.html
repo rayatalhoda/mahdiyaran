@@ -213,8 +213,9 @@ async function loginWithEitaa() {
     if (sessionError) throw sessionError;
     if (sessionData.session) {
       authStatus.textContent = 'ورود شما با موفقیت انجام شده است.';
-      await loadTodayLogs();
-      return;
+await loadActivities();
+await loadTodayLogs();
+return;
     }
 
     const initData = webApp && webApp.initData;
@@ -247,10 +248,10 @@ async function loginWithEitaa() {
     if (verifyError) throw verifyError;
     if (!verified.session) throw new Error('نشست کاربری ایجاد نشد.');
 
-    authStatus.textContent = 'ورود شما با موفقیت انجام شد. خدا قوت!';
-    await loadTodayLogs();
-  } catch (error) {
-    console.error('Eitaa login error:', error);
+authStatus.textContent = 'ورود شما با موفقیت انجام شد. خدا قوت!';
+await loadActivities();
+await loadTodayLogs();
+} catch (error) {    console.error('Eitaa login error:', error);
     authStatus.textContent = 'خطای ورود: ' + (error && error.message ? error.message : 'خطای نامشخص');
   }
 }
