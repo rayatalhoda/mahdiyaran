@@ -240,6 +240,7 @@ footer{
   </section>
   <button type="button" id="saveActivitiesBtn">ثبت فعالیت‌های امروز</button>
   <p id="saveStatus" class="storage-note" role="status" aria-live="polite">پس از انتخاب فعالیت‌ها، دکمه ثبت را بزنید.</p>
+  <button type="button" id="openMyReportsBtn" class="muted" style="background:#68776c">رفتن به سوابق من</button>
 
   <section class="activity-panel" id="myReportsPanel">
     <h3 class="section-title">گزارش فعالیت‌های من</h3>
@@ -362,6 +363,11 @@ await loadActivities();
 
 loginWithEitaa();
 
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('.task').forEach(input => { input.checked = false; });
+  updateProgress();
+});
+
 function showTab(tab){
   const doing = tab === 'doing';
   document.getElementById('doingPanel').hidden = !doing;
@@ -395,6 +401,7 @@ function renderActivities(items){
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.className = 'task';
+    input.checked = false;
     input.dataset.activityId = String(item.id);
     input.id = 'activity-' + item.id;
     input.addEventListener('change', updateProgress);
@@ -820,6 +827,7 @@ function updateReportFilterFields(){
 }
 
 async function loadMyReports(){
+  document.getElementById('myReportsPanel').hidden = false;
   const list = document.getElementById('myReportsList');
   const summary = document.getElementById('myReportsSummary');
   list.textContent = 'در حال دریافت سوابق...';
@@ -929,6 +937,11 @@ populatePersianYearOptions();
 document.getElementById('reportPeriod').addEventListener('change', updateReportFilterFields);
 updateReportFilterFields();
 document.getElementById('loadMyReportsBtn').addEventListener('click', loadMyReports);
+document.getElementById('openMyReportsBtn').addEventListener('click', () => {
+  const panel = document.getElementById('myReportsPanel');
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
 loadActivities();
 updateProgress();
