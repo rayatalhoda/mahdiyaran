@@ -251,7 +251,7 @@ async function loginWithEitaa() {
     await loadTodayLogs();
   } catch (error) {
     console.error('Eitaa login error:', error);
-    authStatus.textContent = 'ورود انجام نشد. لطفاً بعداً دوباره تلاش کنید.';
+    authStatus.textContent = 'خطای ورود: ' + (error && error.message ? error.message : 'خطای نامشخص');
   }
 }
 
