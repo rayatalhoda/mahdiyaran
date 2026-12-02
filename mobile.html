@@ -458,7 +458,10 @@ async function setupMessaging(isAdmin,userId){
   });
   if(!people||people.length===0){
     const option=document.createElement('option');
-    option.value='';option.textContent='مدیری برای دریافت پیام ثبت نشده است';
+    option.value='';
+    option.textContent=isAdmin
+      ? 'هنوز عضوی برای ارسال پیام خصوصی ثبت نشده است'
+      : 'مدیری برای دریافت پیام ثبت نشده است';
     recipient.append(option);
   }
   await loadMessages();
