@@ -216,11 +216,11 @@ footer{
         <option value="year">گزارش سالانه</option>
         <option value="custom">بازه دلخواه</option>
       </select>
-      <input id="reportMonth" type="month" aria-label="ماه گزارش" hidden>
-      <input id="reportYear" type="number" min="1300" max="1600" placeholder="سال میلادی (مثلاً 2026)" aria-label="سال گزارش" hidden>
+      <input id="reportMonth" type="text" inputmode="numeric" placeholder="ماه شمسی (مثلاً ۱۴۰۵/۰۹)" aria-label="ماه گزارش به شمسی" hidden>
+      <input id="reportYear" type="text" inputmode="numeric" placeholder="سال شمسی (مثلاً ۱۴۰۵)" aria-label="سال گزارش به شمسی" hidden>
       <div id="reportCustomDates" class="report-custom-dates" hidden>
-        <input id="reportStart" type="date" aria-label="از تاریخ">
-        <input id="reportEnd" type="date" aria-label="تا تاریخ">
+        <input id="reportStart" type="text" inputmode="numeric" placeholder="از تاریخ: ۱۴۰۵/۰۹/۰۱" aria-label="از تاریخ شمسی">
+        <input id="reportEnd" type="text" inputmode="numeric" placeholder="تا تاریخ: ۱۴۰۵/۰۹/۳۰" aria-label="تا تاریخ شمسی">
       </div>
     </div>
     <button type="button" id="loadMyReportsBtn" class="muted" style="background:#68776c">نمایش گزارش</button>
@@ -558,6 +558,66 @@ async function saveTodayActivities(){
   }
 }
 
+const persianCalendarFormatter = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
+  year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC'
+});
+const persianDisplayFormatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+  year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+});
+function toLatinDigits(value){
+  return String(value).replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+    .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+}
+function getPersianParts(isoDate){
+  const [year, month, day] = isoDate.split('-').map(Number);
+  const parts = persianCalendarFormatter.formatToParts(new Date(Date.UTC(year, month - 1, day, 12)));
+  const values = {};
+  parts.forEach(part => { if (part.type !== 'literal') values[part.type] = Number(part.value); });
+  return { year: values.year, month: values.month, day: values.day };
+}
+function formatPersianDate(isoDate){
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return persianDisplayFormatter.format(new Date(Date.UTC(year, month - 1, day, 12)));
+}
+function persianDateToISO(value){
+  const match = toLatinDigits(value).trim().match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
+  if (!match) return null;
+  const jy = Number(match[1]), jm = Number(match[2]), jd = Number(match[3]);
+  if (jm < 1 || jm > 12 || jd < 1 || jd > 31) return null;
+  const start = Date.UTC(jy + 620, 0, 1);
+  const end = Date.UTC(jy + 623, 0, 1);
+  for (let time = start; time < end; time += 86400000) {
+    const date = new Date(time);
+    const iso = date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0') + '-' + String(date.getUTCDate()).padStart(2, '0');
+    const parts = getPersianParts(iso);
+    if (parts.year === jy && parts.month === jm && parts.day === jd) return iso;
+  }
+  return null;
+}
+function persianMonthRange(value){
+  const match = toLatinDigits(value).trim().match(/^(\d{4})[/-](\d{1,2})$/);
+  if (!match) return null;
+  const year = Number(match[1]), month = Number(match[2]);
+  if (month < 1 || month > 12) return null;
+  const from = persianDateToISO(year + '/' + month + '/1');
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const next = persianDateToISO(nextYear + '/' + nextMonth + '/1');
+  if (!from || !next) return null;
+  const to = new Date(new Date(next + 'T00:00:00Z').getTime() - 86400000).toISOString().slice(0, 10);
+  return { from, to, label: year + '/' + String(month).padStart(2, '0') };
+}
+function persianYearRange(value){
+  const yearText = toLatinDigits(value).trim();
+  if (!/^\d{4}$/.test(yearText)) return null;
+  const year = Number(yearText);
+  const from = persianDateToISO(year + '/1/1');
+  const next = persianDateToISO((year + 1) + '/1/1');
+  if (!from || !next) return null;
+  const to = new Date(new Date(next + 'T00:00:00Z').getTime() - 86400000).toISOString().slice(0, 10);
+  return { from, to, year };
+}
+
 function updateReportFilterFields(){
   const period = document.getElementById('reportPeriod').value;
   document.getElementById('reportMonth').hidden = period !== 'month';
@@ -590,21 +650,21 @@ async function loadMyReports(){
   let logs = allLogs || [];
   let label = 'همه سوابق';
   if (period === 'month') {
-    const month = document.getElementById('reportMonth').value;
-    if (!month) { list.textContent = 'ماه موردنظر را انتخاب کنید.'; return; }
-    logs = logs.filter(row => row.activity_date.startsWith(month));
-    label = 'گزارش ماهانه ' + month;
+    const range = persianMonthRange(document.getElementById('reportMonth').value);
+    if (!range) { list.textContent = 'ماه را به شکل سال/ماه شمسی وارد کنید؛ مانند ۱۴۰۵/۰۹.'; return; }
+    logs = logs.filter(row => row.activity_date >= range.from && row.activity_date <= range.to);
+    label = 'گزارش ماهانه ' + range.label;
   } else if (period === 'year') {
-    const year = document.getElementById('reportYear').value.trim();
-    if (!/^\d{4}$/.test(year)) { list.textContent = 'سال را به‌صورت چهاررقمی وارد کنید.'; return; }
-    logs = logs.filter(row => row.activity_date.startsWith(year + '-'));
-    label = 'گزارش سالانه ' + year;
+    const range = persianYearRange(document.getElementById('reportYear').value);
+    if (!range) { list.textContent = 'سال شمسی را به‌صورت چهاررقمی وارد کنید؛ مانند ۱۴۰۵.'; return; }
+    logs = logs.filter(row => row.activity_date >= range.from && row.activity_date <= range.to);
+    label = 'گزارش سالانه ' + range.year;
   } else if (period === 'custom') {
-    const from = document.getElementById('reportStart').value;
-    const to = document.getElementById('reportEnd').value;
-    if (!from || !to || from > to) { list.textContent = 'تاریخ شروع و پایان معتبر را انتخاب کنید.'; return; }
+    const from = persianDateToISO(document.getElementById('reportStart').value);
+    const to = persianDateToISO(document.getElementById('reportEnd').value);
+    if (!from || !to || from > to) { list.textContent = 'تاریخ شروع و پایان را به شکل سال/ماه/روز شمسی وارد کنید؛ مانند ۱۴۰۵/۰۹/۰۱.'; return; }
     logs = logs.filter(row => row.activity_date >= from && row.activity_date <= to);
-    label = 'گزارش از ' + from + ' تا ' + to;
+    label = 'گزارش از ' + formatPersianDate(from) + ' تا ' + formatPersianDate(to);
   }
 
   const dayCount = new Set(logs.map(row => row.activity_date)).size;
@@ -626,7 +686,10 @@ async function loadMyReports(){
     monthlyCard.className = 'report-summary';
     monthlyCard.textContent = 'آمار ماهانه: ' + [...monthly.entries()]
       .sort((a,b) => a[0].localeCompare(b[0]))
-      .map(([month,count]) => month + ': ' + count.toLocaleString('fa-IR') + ' ثبت')
+      .map(([month,count]) => {
+        const parts = getPersianParts(month + '-01');
+        return parts.year + '/' + String(parts.month).padStart(2, '0') + ': ' + count.toLocaleString('fa-IR') + ' ثبت';
+      })
       .join('؛ ');
     summary.appendChild(monthlyCard);
   }
@@ -655,10 +718,7 @@ async function loadMyReports(){
     card.className = 'report-day';
     const heading = document.createElement('div');
     heading.className = 'report-date';
-    const [year, month, day] = date.split('-').map(Number);
-    heading.textContent = new Intl.DateTimeFormat('fa-IR', {
-      year: 'numeric', month: 'long', day: 'numeric'
-    }).format(new Date(year, month - 1, day, 12));
+    heading.textContent = formatPersianDate(date);
     const details = document.createElement('div');
     details.className = 'report-items';
     details.textContent = items.map((title, index) => (index + 1) + '. ' + title).join('؛ ');
@@ -675,7 +735,7 @@ loadActivities();
 updateProgress();
 
 document.getElementById('today').textContent =
-  'امروز: '+new Date().toLocaleDateString('fa-IR');
+  'امروز: ' + new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year:'numeric', month:'long', day:'numeric' }).format(new Date());
 
 </script>
 </body>
