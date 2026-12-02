@@ -351,13 +351,30 @@ async function loadActivities(){
 
 async function loadAdminPanel(){
   const panel = document.getElementById('adminPanel');
+  const status = document.getElementById('authStatus');
   const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !userData.user) return;
+  if (userError || !userData.user) {
+    status.textContent = 'بررسی مدیر انجام نشد: نشست کاربری پیدا نشد.';
+    console.error('Admin user check error:', userError);
+    return;
+  }
   const { data: profile, error: profileError } = await supabaseClient.from('profiles')
     .select('role').eq('id', userData.user.id).maybeSingle();
-  if (profileError) { console.error('Admin role check error:', profileError); return; }
-  if (!profile || profile.role !== 'admin') return;
+  if (profileError) {
+    status.textContent = 'خطا در خواندن نقش مدیر: ' + profileError.message;
+    console.error('Admin role check error:', profileError);
+    return;
+  }
+  if (!profile) {
+    status.textContent = 'پروفایل این حساب پیدا نشد؛ شناسه ورود: ' + userData.user.id;
+    return;
+  }
+  if (profile.role !== 'admin') {
+    status.textContent = 'نقش حساب در برنامک: ' + profile.role;
+    return;
+  }
   panel.hidden = false;
+  status.textContent = 'ورود مدیر با موفقیت شناسایی شد.';
   await renderAdminActivities();
 }
 async function renderAdminActivities(){
