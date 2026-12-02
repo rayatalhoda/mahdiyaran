@@ -637,7 +637,7 @@ function populatePersianYearOptions(){
     for (let year = currentYear; year >= currentYear - 15; year--) {
       const option = document.createElement('option');
       option.value = String(year);
-      option.textContent = String(year).replace(/\\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]) + ' هجری شمسی';
+      option.textContent = String(year).replace(/[0-9]/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]) + ' هجری شمسی';
       select.appendChild(option);
     }
   });
