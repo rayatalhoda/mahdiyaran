@@ -824,9 +824,18 @@ function populatePersianYearOptions(){
 }
 function updateReportFilterFields(){
   const period = document.getElementById('reportPeriod').value;
-  document.getElementById('reportMonth').hidden = period !== 'month';
-  document.getElementById('reportYear').hidden = period !== 'year';
-  document.getElementById('reportCustomDates').hidden = period !== 'custom';
+  const monthFields = document.getElementById('reportMonth');
+  const yearField = document.getElementById('reportYear');
+  const customFields = document.getElementById('reportCustomDates');
+
+  monthFields.hidden = period !== 'month';
+  monthFields.style.display = period === 'month' ? 'grid' : 'none';
+
+  yearField.hidden = period !== 'year';
+  yearField.style.display = period === 'year' ? 'block' : 'none';
+
+  customFields.hidden = period !== 'custom';
+  customFields.style.display = period === 'custom' ? 'grid' : 'none';
 }
 
 async function loadMyReports(){
