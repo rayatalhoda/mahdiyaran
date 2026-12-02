@@ -161,7 +161,7 @@ footer{
 .report-items{font-size:12px;line-height:2;color:#435448}
 .report-empty{font-size:12px;color:#778477;text-align:center;padding:12px}
 
-.report-calendar{grid-column:1 / -1;background:#fff;border:1px solid #dce5dc;border-radius:12px;padding:12px;margin-top:8px;box-shadow:0 4px 14px #00000012}
+.persian-date-select{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.persian-date-select strong{width:100%}.persian-date-select select{flex:1;min-width:78px;padding:10px;border:1px solid #ccd5cc;border-radius:8px;background:#fff}
 .report-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .report-calendar-head button,.report-calendar-grid button{width:auto;padding:8px;border-radius:8px;font-size:13px}
 .report-calendar-head strong{font-size:13px}
@@ -237,8 +237,8 @@ footer{
       </div>
       <select id="reportYear" aria-label="سال گزارش به شمسی" hidden></select>
       <div id="reportCustomDates" class="report-custom-dates" hidden>
-        <input id="reportStart" type="text" readonly placeholder="انتخاب تاریخ شروع" aria-label="از تاریخ" data-iso="">
-        <input id="reportEnd" type="text" readonly placeholder="انتخاب تاریخ پایان" aria-label="تا تاریخ" data-iso="">
+        <div class="persian-date-select"><strong>از تاریخ</strong><select id="reportStartYear" aria-label="سال شروع"></select><select id="reportStartMonth" aria-label="ماه شروع"></select><select id="reportStartDay" aria-label="روز شروع"></select></div>
+        <div class="persian-date-select"><strong>تا تاریخ</strong><select id="reportEndYear" aria-label="سال پایان"></select><select id="reportEndMonth" aria-label="ماه پایان"></select><select id="reportEndDay" aria-label="روز پایان"></select></div>
       </div>
     </div>
     <button type="button" id="loadMyReportsBtn" class="muted" style="background:#68776c">نمایش گزارش</button>
@@ -636,52 +636,33 @@ function persianYearRange(value){
   return { from, to, year };
 }
 
-let activeCalendarInput = null;
-let calendarView = null;
 const persianMonthNames = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-const persianWeekDays = ['ش','ی','د','س','چ','پ','ج'];
-function openPersianCalendar(input){
-  document.querySelectorAll('.report-calendar').forEach(el=>el.remove());
-  activeCalendarInput=input;
-  const base=input.dataset.iso || new Date().toISOString().slice(0,10);
-  const parts=getPersianParts(base);
-  calendarView={year:parts.year,month:parts.month};
-  drawPersianCalendar(input.parentElement);
-}
-function drawPersianCalendar(parent){
-  parent.querySelectorAll('.report-calendar').forEach(el=>el.remove());
-  const box=document.createElement('div');box.className='report-calendar';
-  const head=document.createElement('div');head.className='report-calendar-head';
-  const prev=document.createElement('button');prev.type='button';prev.textContent='ماه قبل';
-  const title=document.createElement('strong');title.textContent=persianMonthNames[calendarView.month-1]+' '+new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(calendarView.year);
-  const next=document.createElement('button');next.type='button';next.textContent='ماه بعد';
-  prev.onclick=()=>{calendarView.month--;if(calendarView.month<1){calendarView.month=12;calendarView.year--;}drawPersianCalendar(parent);};
-  next.onclick=()=>{calendarView.month++;if(calendarView.month>12){calendarView.month=1;calendarView.year++;}drawPersianCalendar(parent);};
-  head.append(prev,title,next);box.append(head);
-  const grid=document.createElement('div');grid.className='report-calendar-grid';
-  persianWeekDays.forEach(d=>{const el=document.createElement('span');el.textContent=d;grid.append(el);});
-  const first=persianDateToISO(calendarView.year+'/'+calendarView.month+'/1');
-  const nextFirst=persianDateToISO(calendarView.month===12?(calendarView.year+1)+'/1/1':calendarView.year+'/'+(calendarView.month+1)+'/1');
-  if(!first||!nextFirst)return;
-  const start=new Date(first+'T12:00:00');const offset=(start.getDay()+1)%7;
-  for(let i=0;i<offset;i++)grid.append(document.createElement('span'));
-  const count=Math.round((new Date(nextFirst+'T12:00:00')-start)/86400000);
-  for(let day=1;day<=count;day++){
-    const btn=document.createElement('button');btn.type='button';
-    btn.textContent=new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(day);
-    const iso=persianDateToISO(calendarView.year+'/'+calendarView.month+'/'+day);
-    if(activeCalendarInput.dataset.iso===iso)btn.classList.add('selected');
-    btn.onclick=()=>{activeCalendarInput.dataset.iso=iso;activeCalendarInput.value=formatPersianDate(iso);box.remove();activeCalendarInput=null;};
-    grid.append(btn);
-  }
-  box.append(grid);
-  const close=document.createElement('button');close.type='button';close.className='report-calendar-close';close.textContent='بستن تقویم';close.onclick=()=>{box.remove();activeCalendarInput=null;};
-  box.append(close);parent.append(box);
+function selectedPersianISO(prefix){
+  const year=document.getElementById(prefix+'Year').value;
+  const month=document.getElementById(prefix+'Month').value;
+  const day=document.getElementById(prefix+'Day').value;
+  return persianDateToISO(year+'/'+month+'/'+day);
 }
 function setupPersianDatePickers(){
-  ['reportStart','reportEnd'].forEach(id=>{
-    const input=document.getElementById(id);
-    input.addEventListener('click',()=>openPersianCalendar(input));
+  const todayParts=getPersianParts(new Date().toISOString().slice(0,10));
+  ['reportStart','reportEnd'].forEach(prefix=>{
+    const yearSelect=document.getElementById(prefix+'Year');
+    const monthSelect=document.getElementById(prefix+'Month');
+    const daySelect=document.getElementById(prefix+'Day');
+    for(let year=todayParts.year;year>=todayParts.year-15;year--){
+      const option=document.createElement('option');option.value=String(year);
+      option.textContent=new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(year);
+      yearSelect.append(option);
+    }
+    persianMonthNames.forEach((name,index)=>{
+      const option=document.createElement('option');option.value=String(index+1);option.textContent=name;monthSelect.append(option);
+    });
+    for(let day=1;day<=31;day++){
+      const option=document.createElement('option');option.value=String(day);
+      option.textContent=new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(day);
+      daySelect.append(option);
+    }
+    yearSelect.value=String(todayParts.year);monthSelect.value=String(todayParts.month);daySelect.value='1';
   });
 }
 function populatePersianYearOptions(){
@@ -744,10 +725,10 @@ async function loadMyReports(){
     logs = logs.filter(row => row.activity_date >= range.from && row.activity_date <= range.to);
     label = 'گزارش سالانه ' + range.year;
   } else if (period === 'custom') {
-    const from = document.getElementById('reportStart').dataset.iso;
-    const to = document.getElementById('reportEnd').dataset.iso;
+    const from = selectedPersianISO('reportStart');
+    const to = selectedPersianISO('reportEnd');
     if (!from || !to || from > to) {
-      list.textContent = 'لطفاً تاریخ شروع و پایان را از تقویم شمسی انتخاب کنید.';
+      list.textContent = 'لطفاً سال، ماه و روز شروع و پایان را انتخاب کنید.';
       return;
     }
     logs = logs.filter(row => row.activity_date >= from && row.activity_date <= to);
