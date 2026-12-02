@@ -227,8 +227,8 @@ footer{
       </div>
       <select id="reportYear" aria-label="سال گزارش به شمسی" hidden></select>
       <div id="reportCustomDates" class="report-custom-dates" hidden>
-        <input id="reportStart" type="text" inputmode="numeric" placeholder="از تاریخ: ۱۴۰۵/۰۹/۰۱" aria-label="از تاریخ شمسی">
-        <input id="reportEnd" type="text" inputmode="numeric" placeholder="تا تاریخ: ۱۴۰۵/۰۹/۳۰" aria-label="تا تاریخ شمسی">
+        <input id="reportStart" type="date" aria-label="از تاریخ">
+        <input id="reportEnd" type="date" aria-label="تا تاریخ">
       </div>
     </div>
     <button type="button" id="loadMyReportsBtn" class="muted" style="background:#68776c">نمایش گزارش</button>
@@ -686,9 +686,12 @@ async function loadMyReports(){
     logs = logs.filter(row => row.activity_date >= range.from && row.activity_date <= range.to);
     label = 'گزارش سالانه ' + range.year;
   } else if (period === 'custom') {
-    const from = persianDateToISO(document.getElementById('reportStart').value);
-    const to = persianDateToISO(document.getElementById('reportEnd').value);
-    if (!from || !to || from > to) { list.textContent = 'تاریخ شروع و پایان را به شکل سال/ماه/روز شمسی وارد کنید؛ مانند ۱۴۰۵/۰۹/۰۱.'; return; }
+    const from = document.getElementById('reportStart').value;
+    const to = document.getElementById('reportEnd').value;
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) {
+      list.textContent = 'لطفاً تاریخ شروع و پایان را از تقویم انتخاب کنید و بازه را درست وارد کنید.';
+      return;
+    }
     logs = logs.filter(row => row.activity_date >= from && row.activity_date <= to);
     label = 'گزارش از ' + formatPersianDate(from) + ' تا ' + formatPersianDate(to);
   }
