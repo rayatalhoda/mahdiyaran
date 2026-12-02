@@ -628,16 +628,16 @@ function persianYearRange(value){
 
 function populatePersianYearOptions(){
   const today = new Date();
-  const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {year:'numeric', month:'numeric'}).formatToParts(today);
-  const currentYear = Number(toLatinDigits(parts.find(part => part.type === 'year').value));
-  const currentMonth = Number(toLatinDigits(parts.find(part => part.type === 'month').value));
+  const parts = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {year:'numeric', month:'numeric'}).formatToParts(today);
+  const currentYear = Number(parts.find(part => part.type === 'year').value.replace(/[^0-9]/g, ''));
+  const currentMonth = Number(parts.find(part => part.type === 'month').value.replace(/[^0-9]/g, ''));
   ['reportMonthYear', 'reportYear'].forEach(id => {
     const select = document.getElementById(id);
     select.replaceChildren();
     for (let year = currentYear; year >= currentYear - 15; year--) {
       const option = document.createElement('option');
       option.value = String(year);
-      option.textContent = String(year).replace(/[0-9]/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]) + ' هجری شمسی';
+      option.textContent = String(year);
       select.appendChild(option);
     }
   });
