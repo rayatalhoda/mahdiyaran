@@ -161,7 +161,7 @@ footer{
 .report-items{font-size:12px;line-height:2;color:#435448}
 .report-empty{font-size:12px;color:#778477;text-align:center;padding:12px}
 
-.report-calendar{background:#fff;border:1px solid #dce5dc;border-radius:12px;padding:12px;margin-top:8px;box-shadow:0 4px 14px #00000012}
+.report-calendar{grid-column:1 / -1;background:#fff;border:1px solid #dce5dc;border-radius:12px;padding:12px;margin-top:8px;box-shadow:0 4px 14px #00000012}
 .report-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .report-calendar-head button,.report-calendar-grid button{width:auto;padding:8px;border-radius:8px;font-size:13px}
 .report-calendar-head strong{font-size:13px}
@@ -815,6 +815,7 @@ async function loadMyReports(){
 }
 
 populatePersianYearOptions();
+setupPersianDatePickers();
 document.getElementById('reportPeriod').addEventListener('change', updateReportFilterFields);
 updateReportFilterFields();
 document.getElementById('loadMyReportsBtn').addEventListener('click', loadMyReports);
