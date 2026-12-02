@@ -662,14 +662,16 @@ function drawPersianCalendar(parent){
   persianWeekDays.forEach(d=>{const el=document.createElement('span');el.textContent=d;grid.append(el);});
   const first=persianDateToISO(calendarView.year+'/'+calendarView.month+'/1');
   const nextFirst=persianDateToISO(calendarView.month===12?(calendarView.year+1)+'/1/1':calendarView.year+'/'+(calendarView.month+1)+'/1');
-  if(!first||!nextFirst)return;
-  const start=new Date(first+'T12:00:00');const offset=(start.getDay()+1)%7;
+  if(!first||!nextFirst){box.textContent='بارگذاری تقویم انجام نشد.';parent.append(box);return;}
+  const startDate=new Date(first+'T12:00:00');
+  const offset=(startDate.getDay()+1)%7;
   for(let i=0;i<offset;i++)grid.append(document.createElement('span'));
-  const count=Math.round((new Date(nextFirst+'T12:00:00')-start)/86400000);
+  const count=Math.round((new Date(nextFirst+'T12:00:00')-startDate)/86400000);
   for(let day=1;day<=count;day++){
+    const date=new Date(startDate.getTime()+(day-1)*86400000);
+    const iso=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
     const btn=document.createElement('button');btn.type='button';
     btn.textContent=new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(day);
-    const iso=persianDateToISO(calendarView.year+'/'+calendarView.month+'/'+day);
     if(activeCalendarInput.dataset.iso===iso)btn.classList.add('selected');
     btn.onclick=()=>{activeCalendarInput.dataset.iso=iso;activeCalendarInput.value=formatPersianDate(iso);box.remove();activeCalendarInput=null;};
     grid.append(btn);
