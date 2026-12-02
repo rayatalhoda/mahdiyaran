@@ -511,8 +511,32 @@ async function loadMessages(){
     else label='پیام مدیر هیئت';
     meta.textContent=label+' · '+new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short'}).format(new Date(message.created_at));
     const body=document.createElement('div');body.className='message-body';body.textContent=message.body;
-    card.append(meta,body);list.append(card);
+    card.append(meta,body);
+    if(messagingIsAdmin || message.sender_id===messagingUserId){
+      const remove=document.createElement('button');
+      remove.type='button';
+      remove.className='muted';
+      remove.textContent='حذف پیام';
+      remove.style.cssText='margin-top:9px;background:#8b3f3f;padding:7px 12px;font-size:12px';
+      remove.addEventListener('click',()=>deleteMessage(message.id,remove));
+      card.append(remove);
+    }
+    list.append(card);
   });
+}
+async function deleteMessage(messageId,button){
+  if(!confirm('آیا از حذف این پیام مطمئن هستید؟')) return;
+  button.disabled=true;
+  const status=document.getElementById('messageStatus');
+  const {error}=await supabaseClient.from('messages').delete().eq('id',messageId);
+  if(error){
+    console.error('Delete message error:',error);
+    status.textContent='حذف پیام انجام نشد؛ دسترسی حذف را بررسی کنید.';
+    button.disabled=false;
+    return;
+  }
+  status.textContent='پیام حذف شد.';
+  await loadMessages();
 }
 async function sendMessage(){
   const recipient=document.getElementById('messageRecipient').value;
