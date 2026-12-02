@@ -213,6 +213,8 @@ footer{
     <div id="messagesList" aria-live="polite"></div>
   </section>
 
+
+
   <h3 class="section-title">🌿 برنامهٔ روزانهٔ من</h3>
   <div class="tabs" role="tablist" aria-label="نوع فعالیت">
     <button type="button" class="tab active" id="doingTab" onclick="showTab('doing')">انجام می‌دهم</button>
@@ -531,6 +533,7 @@ async function loadAdminPanel(){
     document.getElementById('messageStatus').textContent='حساب کاربری در فهرست اعضا پیدا نشد.';
     return;
   }
+  document.getElementById('messagesPanel').hidden = false;
   await setupMessaging(profile.role === 'admin', userData.user.id);
   if (profile.role !== 'admin') return;
   panel.hidden = false;
