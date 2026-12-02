@@ -247,6 +247,11 @@ footer{
   </section>
 
   <section id="adminPanel" class="activity-panel" hidden>
+    <h3 class="section-title">آمار کلی و ناشناس هیئت</h3>
+    <p class="panel-intro">این گزارش فقط آمار تجمیعی فعالیت‌ها را نشان می‌دهد و نام یا مشخصات کاربران را نمایش نمی‌دهد.</p>
+    <button type="button" class="muted" id="loadAdminStatsBtn">به‌روزرسانی آمار</button>
+    <div id="adminStatsSummary" aria-live="polite"></div>
+    <div id="adminStatsActivities"></div>
     <h3 class="section-title">مدیریت فعالیت‌ها (ویژه مدیر)</h3>
     <p class="panel-intro">فعالیت جدید اضافه کنید یا موارد قبلی را ویرایش، مرتب و غیرفعال کنید. برای حفظ سوابق، فعالیت‌ها حذف دائمی نمی‌شوند.</p>
     <div class="add-activity">
@@ -412,8 +417,44 @@ async function loadAdminPanel(){
   }
   if (!profile || profile.role !== 'admin') return;
   panel.hidden = false;
+  await loadAdminStats();
   await renderAdminActivities();
 }
+async function loadAdminStats(){
+  const summary=document.getElementById('adminStatsSummary');
+  const list=document.getElementById('adminStatsActivities');
+  summary.textContent='در حال دریافت آمار...';
+  list.replaceChildren();
+  const {data,error}=await supabaseClient.rpc('get_admin_activity_stats');
+  if(error){
+    console.error('Admin stats error:',error);
+    summary.textContent='دریافت آمار انجام نشد. دسترسی تابع را بررسی کنید.';
+    return;
+  }
+  const number=value=>new Intl.NumberFormat('fa-IR').format(Number(value||0));
+  summary.innerHTML='';
+  const metrics=[
+    ['تعداد کل ثبت فعالیت‌ها',data.total_records],
+    ['تعداد مشارکت‌کنندگان',data.total_participants],
+    ['تعداد روزهای دارای ثبت',data.total_days]
+  ];
+  metrics.forEach(([label,value])=>{
+    const card=document.createElement('div');card.className='admin-item';
+    const name=document.createElement('div');name.className='admin-item-meta';name.textContent=label;
+    const count=document.createElement('strong');count.textContent=number(value);
+    card.append(name,count);summary.append(card);
+  });
+  const heading=document.createElement('h4');heading.textContent='آمار هر فعالیت';list.append(heading);
+  (data.activities||[]).forEach(item=>{
+    const card=document.createElement('div');card.className='admin-item';
+    const name=document.createElement('div');name.className='admin-item-title';name.textContent=item.title;
+    const meta=document.createElement('div');meta.className='admin-item-meta';
+    meta.textContent=(item.category==='doing'?'انجام می‌دهم':'ترک می‌کنم')+' | تعداد ثبت: '+number(item.records)+' | مشارکت‌کنندگان: '+number(item.participants);
+    card.append(name,meta);list.append(card);
+  });
+}
+document.getElementById('loadAdminStatsBtn').addEventListener('click',loadAdminStats);
+
 async function renderAdminActivities(){
   const list = document.getElementById('adminActivitiesList');
   const { data, error } = await supabaseClient.from('activities')
