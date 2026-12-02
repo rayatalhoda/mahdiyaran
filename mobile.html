@@ -200,6 +200,19 @@ footer{
     <p id="authStatus" role="status" aria-live="polite">در حال آماده‌سازی ورود امن...</p>
   </section>
 
+  <section id="messagesPanel" class="activity-panel" hidden>
+    <h3 class="section-title">پیام‌ها و اطلاعیه‌ها</h3>
+    <p class="panel-intro">پیام خصوصی شما با مدیر هیئت و اطلاعیه‌های عمومی در این بخش نمایش داده می‌شود.</p>
+    <div class="message-compose">
+      <select id="messageRecipient" aria-label="گیرنده پیام"></select>
+      <textarea id="messageBody" rows="3" maxlength="4000" placeholder="متن پیام خود را بنویسید"></textarea>
+      <button type="button" id="sendMessageBtn">ارسال پیام</button>
+    </div>
+    <p id="messageStatus" class="storage-note" role="status" aria-live="polite"></p>
+    <button type="button" class="muted" id="refreshMessagesBtn" style="background:#68776c">به‌روزرسانی پیام‌ها</button>
+    <div id="messagesList" aria-live="polite"></div>
+  </section>
+
   <h3 class="section-title">🌿 برنامهٔ روزانهٔ من</h3>
   <div class="tabs" role="tablist" aria-label="نوع فعالیت">
     <button type="button" class="tab active" id="doingTab" onclick="showTab('doing')">انجام می‌دهم</button>
@@ -254,18 +267,7 @@ footer{
   </section>
 
 
-  <section id="messagesPanel" class="activity-panel" hidden>
-    <h3 class="section-title">پیام‌ها و اطلاعیه‌ها</h3>
-    <p class="panel-intro">پیام خصوصی شما با مدیر هیئت و اطلاعیه‌های عمومی در این بخش نمایش داده می‌شود.</p>
-    <div class="message-compose">
-      <select id="messageRecipient" aria-label="گیرنده پیام"></select>
-      <textarea id="messageBody" rows="3" maxlength="4000" placeholder="متن پیام خود را بنویسید"></textarea>
-      <button type="button" id="sendMessageBtn">ارسال پیام</button>
-    </div>
-    <p id="messageStatus" class="storage-note" role="status" aria-live="polite"></p>
-    <button type="button" class="muted" id="refreshMessagesBtn" style="background:#68776c">به‌روزرسانی پیام‌ها</button>
-    <div id="messagesList" aria-live="polite"></div>
-  </section>
+
 
   <section id="adminPanel" class="activity-panel" hidden>
     <h3 class="section-title">آمار کلی و ناشناس هیئت</h3>
@@ -519,10 +521,16 @@ async function loadAdminPanel(){
   const { data: profile, error: profileError } = await supabaseClient.from('profiles')
     .select('role').eq('id', userData.user.id).maybeSingle();
   if (profileError) {
-    console.error('Admin role check error:', profileError);
+    console.error('User role check error:', profileError);
+    document.getElementById('messagesPanel').hidden=false;
+    document.getElementById('messageStatus').textContent='اطلاعات حساب بارگذاری نشد؛ لطفاً صفحه را تازه‌سازی کنید.';
     return;
   }
-  if (!profile) return;
+  if (!profile) {
+    document.getElementById('messagesPanel').hidden=false;
+    document.getElementById('messageStatus').textContent='حساب کاربری در فهرست اعضا پیدا نشد.';
+    return;
+  }
   await setupMessaging(profile.role === 'admin', userData.user.id);
   if (profile.role !== 'admin') return;
   panel.hidden = false;
