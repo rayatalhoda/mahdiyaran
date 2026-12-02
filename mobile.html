@@ -637,7 +637,7 @@ function populatePersianYearOptions(){
     for (let year = currentYear; year >= currentYear - 15; year--) {
       const option = document.createElement('option');
       option.value = String(year);
-      option.textContent = String(year);
+      option.textContent = new Intl.NumberFormat('fa-IR', {useGrouping:false}).format(year);
       select.appendChild(option);
     }
   });
