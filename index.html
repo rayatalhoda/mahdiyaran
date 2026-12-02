@@ -217,7 +217,7 @@ footer{
         <option value="custom">بازه دلخواه</option>
       </select>
       <input id="reportMonth" type="month" aria-label="ماه گزارش" hidden>
-      <input id="reportYear" type="number" min="1300" max="1600" placeholder="سال شمسی (مثلاً ۱۴۰۵)" aria-label="سال گزارش" hidden>
+      <input id="reportYear" type="number" min="1300" max="1600" placeholder="سال میلادی (مثلاً 2026)" aria-label="سال گزارش" hidden>
       <div id="reportCustomDates" class="report-custom-dates" hidden>
         <input id="reportStart" type="date" aria-label="از تاریخ">
         <input id="reportEnd" type="date" aria-label="تا تاریخ">
@@ -596,7 +596,7 @@ async function loadMyReports(){
     label = 'گزارش ماهانه ' + month;
   } else if (period === 'year') {
     const year = document.getElementById('reportYear').value.trim();
-    if (!/^\\d{4}$/.test(year)) { list.textContent = 'سال را به‌صورت چهاررقمی وارد کنید.'; return; }
+    if (!/^\d{4}$/.test(year)) { list.textContent = 'سال را به‌صورت چهاررقمی وارد کنید.'; return; }
     logs = logs.filter(row => row.activity_date.startsWith(year + '-'));
     label = 'گزارش سالانه ' + year;
   } else if (period === 'custom') {
