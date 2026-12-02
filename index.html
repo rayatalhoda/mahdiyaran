@@ -180,6 +180,16 @@ footer{
 .message-body{font-size:13px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
 
 #reportMonth[hidden], #reportYear[hidden], #reportCustomDates[hidden]{display:none !important}
+
+.help-privacy{margin:18px 0;padding:16px;border:1px solid #dce5dc;border-radius:14px;background:#fff}
+.help-privacy h2{font-size:17px;margin:0 0 12px;color:#294b35}
+.help-privacy details{border-top:1px solid #e8eee8;padding:11px 0}
+.help-privacy summary{cursor:pointer;font-weight:700;color:#31543b}
+.help-privacy p,.help-privacy li{font-size:13px;line-height:2;color:#435047}
+.help-privacy ul{padding-right:20px;margin:8px 0}
+.support-links{display:flex;flex-wrap:wrap;gap:12px}
+.support-links a{color:#176b3a;text-decoration:none;font-weight:700}
+
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -962,5 +972,41 @@ document.getElementById('today').textContent =
   'امروز: ' + new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year:'numeric', month:'long', day:'numeric' }).format(new Date());
 
 </script>
+
+<section class="help-privacy" id="helpPrivacyPanel" aria-label="راهنما، حریم خصوصی و پشتیبانی">
+  <h2>راهنما، حریم خصوصی و پشتیبانی</h2>
+  <details>
+    <summary>راهنمای استفاده از برنامک</summary>
+    <ul>
+      <li>برای ورود امن، برنامک را از داخل ایتا باز کنید.</li>
+      <li>در بخش «انجام می‌دهم» و «ترک می‌کنم»، فعالیت‌های روزانه خود را انتخاب و ثبت کنید.</li>
+      <li>برای مشاهده سوابق، وارد بخش «سوابق من» شوید و گزارش کلی، ماهانه، سالانه یا بازه دلخواه را انتخاب کنید.</li>
+      <li>از بخش «پیام‌ها و اطلاعیه‌ها» اطلاعیه‌های هیئت را بخوانید و برای مدیر پیام خصوصی بفرستید.</li>
+      <li>امکانات مدیریت فعالیت‌ها و مشاهده آمار مدیریتی فقط برای حساب‌های دارای نقش مدیر فعال است.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>حریم خصوصی و نحوه استفاده از اطلاعات</summary>
+    <p>این برنامک برای ثبت فعالیت‌های روزانه اعضای هیئت رایةالهدی و ارائه گزارش شخصی طراحی شده است. برای ورود و ارائه خدمات، شناسه حساب ایتا و اطلاعات حساب کاربری مرتبط با آن در سامانه نگهداری می‌شود.</p>
+    <ul>
+      <li>فعالیت‌های ثبت‌شده و گزارش‌های روزانه هر عضو به‌صورت شخصی نمایش داده می‌شود و اعضای دیگر به آن دسترسی ندارند.</li>
+      <li>مدیر، آمار کلی مشارکت و تعداد ثبت فعالیت‌ها را بدون نمایش نام اعضا مشاهده می‌کند.</li>
+      <li>پیام‌های ارسالی و دریافتی برای ارائه قابلیت پیام‌رسانی ذخیره می‌شوند. پیام خصوصی اعضا برای مدیران سامانه قابل دسترسی است.</li>
+      <li>اطلاعات فنی و حساب کاربری برای ارائه خدمات در پایگاه داده میزبانی‌شده توسط Supabase پردازش و نگهداری می‌شود.</li>
+      <li>اطلاعات اعضا برای اهداف خارج از اداره و بهبود خدمات این برنامک در اختیار دیگر اعضا قرار نمی‌گیرد.</li>
+      <li>برای پرسش درباره اطلاعات حساب یا درخواست بررسی و اصلاح آن، از راه‌های پشتیبانی زیر با هیئت تماس بگیرید.</li>
+    </ul>
+    <p>با استفاده از برنامک، کاربر آگاه است که اطلاعات لازم برای ورود، ثبت فعالیت‌ها و پیام‌ها مطابق توضیحات بالا پردازش می‌شود.</p>
+  </details>
+  <details>
+    <summary>پشتیبانی و ارتباط با هیئت</summary>
+    <p>برای راهنمایی، گزارش مشکل یا پیگیری درخواست‌ها با ما در ارتباط باشید:</p>
+    <div class="support-links">
+      <a href="https://eitaa.com/rayatalhoda" target="_blank" rel="noopener noreferrer">پشتیبانی رسمی هیئت: @rayatalhoda</a>
+      <a href="https://eitaa.com/musavi1440" target="_blank" rel="noopener noreferrer">ارتباط مستقیم با مدیر: @musavi1440</a>
+    </div>
+  </details>
+</section>
+
 </body>
 </html>
