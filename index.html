@@ -570,7 +570,7 @@ const persianCalendarFormatter = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-
   year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC'
 });
 const persianDisplayFormatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-  year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+  year: 'numeric', month: 'long', day: 'numeric'
 });
 function toLatinDigits(value){
   return String(value).replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
@@ -585,7 +585,7 @@ function getPersianParts(isoDate){
 }
 function formatPersianDate(isoDate){
   const [year, month, day] = isoDate.split('-').map(Number);
-  return persianDisplayFormatter.format(new Date(Date.UTC(year, month - 1, day, 12)));
+  return persianDisplayFormatter.format(new Date(year, month - 1, day, 12));
 }
 function persianDateToISO(value){
   const match = toLatinDigits(value).trim().match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
@@ -628,19 +628,19 @@ function persianYearRange(value){
 
 function populatePersianYearOptions(){
   const today = new Date();
-  const parts = persianCalendarFormatter.formatToParts(today);
-  const currentYear = Number(parts.find(part => part.type === 'year').value);
+  const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {year:'numeric', month:'numeric'}).formatToParts(today);
+  const currentYear = Number(toLatinDigits(parts.find(part => part.type === 'year').value));
+  const currentMonth = Number(toLatinDigits(parts.find(part => part.type === 'month').value));
   ['reportMonthYear', 'reportYear'].forEach(id => {
     const select = document.getElementById(id);
     select.replaceChildren();
     for (let year = currentYear; year >= currentYear - 15; year--) {
       const option = document.createElement('option');
       option.value = String(year);
-      option.textContent = year.toLocaleString('fa-IR');
+      option.textContent = year.toLocaleString('fa-IR') + ' هجری شمسی';
       select.appendChild(option);
     }
   });
-  const currentMonth = Number(parts.find(part => part.type === 'month').value);
   document.getElementById('reportMonthNumber').value = String(currentMonth);
 }
 function updateReportFilterFields(){
