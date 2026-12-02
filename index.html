@@ -143,6 +143,14 @@ footer{
 .add-activity{display:flex;gap:8px;margin-top:12px}
 .add-activity input{min-width:0;flex:1;border:1px solid #dce5dc;border-radius:11px;padding:12px;font-family:inherit;font-size:13px}
 .add-activity .add-button{width:82px;padding:10px;font-size:13px}
+.add-activity select{min-width:112px;border:1px solid #dce5dc;border-radius:11px;padding:10px 7px;font-family:inherit;font-size:12px;background:white;color:#243b2c}
+.admin-item{background:white;border:1px solid #e1e9df;border-radius:12px;padding:11px;margin:9px 0}
+.admin-item-title{font-size:13px;font-weight:bold;line-height:1.9}
+.admin-item-meta{font-size:11px;color:#778477;margin:3px 0 8px}
+.admin-actions{display:flex;flex-wrap:wrap;gap:6px}
+.admin-actions button{width:auto;flex:1;min-width:62px;padding:8px 6px;font-size:11px;border-radius:9px}
+.admin-actions .danger{background:#8b5147}
+.admin-actions .muted{background:#68776c}
 .storage-note{font-size:11px;color:#7c887e;line-height:2;text-align:center;margin:12px 4px}
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
@@ -190,6 +198,19 @@ footer{
   <button type="button" id="saveActivitiesBtn">ثبت فعالیت‌های امروز</button>
   <p id="saveStatus" class="storage-note" role="status" aria-live="polite">پس از انتخاب فعالیت‌ها، دکمه ثبت را بزنید.</p>
 
+  <section id="adminPanel" class="activity-panel" hidden>
+    <h3 class="section-title">مدیریت فعالیت‌ها (ویژه مدیر)</h3>
+    <p class="panel-intro">فعالیت جدید اضافه کنید یا موارد قبلی را ویرایش، مرتب و غیرفعال کنید. برای حفظ سوابق، فعالیت‌ها حذف دائمی نمی‌شوند.</p>
+    <div class="add-activity">
+      <input id="adminTitle" type="text" placeholder="عنوان فعالیت">
+      <select id="adminCategory" aria-label="دسته فعالیت"><option value="doing">انجام می‌دهم</option><option value="quitting">ترک می‌کنم</option></select>
+    </div>
+    <div class="add-activity">
+      <input id="adminDescription" type="text" placeholder="توضیح (اختیاری)">
+      <button type="button" class="add-button" id="adminAddButton">افزودن</button>
+    </div>
+    <div id="adminActivitiesList"></div>
+  </section>
   <p class="note">هر قدم نیک، قدمی در مسیر بندگی خداوند است.<br>اللهم عجل لولیک الفرج</p>
 </main>
 
@@ -214,7 +235,8 @@ async function loginWithEitaa() {
     if (sessionData.session) {
       authStatus.textContent = 'ورود شما با موفقیت انجام شده است.';
 await loadActivities();
-await loadTodayLogs();
+      await loadTodayLogs();
+      await loadAdminPanel();
 return;
     }
 
@@ -250,7 +272,8 @@ return;
 
 authStatus.textContent = 'ورود شما با موفقیت انجام شد. خدا قوت!';
 await loadActivities();
-await loadTodayLogs();
+      await loadTodayLogs();
+      await loadAdminPanel();
 } catch (error) {    console.error('Eitaa login error:', error);
     authStatus.textContent = 'خطای ورود: ' + (error && error.message ? error.message : 'خطای نامشخص');
   }
@@ -324,6 +347,85 @@ async function loadActivities(){
   }
   renderActivities(data || []);
 }
+
+
+async function loadAdminPanel(){
+  const panel = document.getElementById('adminPanel');
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) return;
+  const { data: profile, error: profileError } = await supabaseClient.from('profiles')
+    .select('role').eq('id', userData.user.id).maybeSingle();
+  if (profileError) { console.error('Admin role check error:', profileError); return; }
+  if (!profile || profile.role !== 'admin') return;
+  panel.hidden = false;
+  await renderAdminActivities();
+}
+async function renderAdminActivities(){
+  const list = document.getElementById('adminActivitiesList');
+  const { data, error } = await supabaseClient.from('activities')
+    .select('id, title, description, category, active, sort_order').order('sort_order', { ascending: true });
+  if (error) { console.error('Admin activities load error:', error); list.textContent = 'بارگذاری فهرست مدیریت انجام نشد.'; return; }
+  list.replaceChildren();
+  (data || []).forEach((item, index) => {
+    const card = document.createElement('div'); card.className = 'admin-item';
+    const title = document.createElement('div'); title.className = 'admin-item-title'; title.textContent = item.title;
+    const meta = document.createElement('div'); meta.className = 'admin-item-meta';
+    meta.textContent = (item.category === 'doing' ? 'انجام می‌دهم' : 'ترک می‌کنم') + ' | ' + (item.active ? 'فعال' : 'غیرفعال');
+    const actions = document.createElement('div'); actions.className = 'admin-actions';
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'muted'; edit.textContent = 'ویرایش';
+    edit.addEventListener('click', async () => {
+      const newTitle = prompt('عنوان فعالیت:', item.title); if (newTitle === null) return;
+      if (!newTitle.trim()) { alert('عنوان فعالیت نمی‌تواند خالی باشد.'); return; }
+      const newDescription = prompt('توضیح فعالیت:', item.description || ''); if (newDescription === null) return;
+      const newCategory = prompt('برای انجام می‌دهم عدد 1 و برای ترک می‌کنم عدد 2 را وارد کنید:', item.category === 'doing' ? '1' : '2');
+      if (newCategory === null) return;
+      if (!['1','2'].includes(newCategory.trim())) { alert('عدد 1 یا 2 را وارد کنید.'); return; }
+      const { error: e } = await supabaseClient.from('activities').update({
+        title: newTitle.trim(), description: newDescription.trim() || null,
+        category: newCategory.trim() === '1' ? 'doing' : 'quitting'
+      }).eq('id', item.id);
+      if (e) { console.error(e); alert('ویرایش انجام نشد.'); return; }
+      await loadActivities(); await renderAdminActivities();
+    });
+    const toggle = document.createElement('button'); toggle.type = 'button';
+    toggle.textContent = item.active ? 'غیرفعال‌کردن' : 'فعال‌کردن'; if (item.active) toggle.className = 'danger';
+    toggle.addEventListener('click', async () => {
+      const { error: e } = await supabaseClient.from('activities').update({ active: !item.active }).eq('id', item.id);
+      if (e) { console.error(e); alert('تغییر وضعیت انجام نشد.'); return; }
+      await loadActivities(); await renderAdminActivities();
+    });
+    const up = document.createElement('button'); up.type = 'button'; up.className = 'muted'; up.textContent = 'بالا ↑'; up.disabled = index === 0;
+    up.addEventListener('click', () => moveAdminActivity(data, index, -1));
+    const down = document.createElement('button'); down.type = 'button'; down.className = 'muted'; down.textContent = 'پایین ↓'; down.disabled = index === data.length - 1;
+    down.addEventListener('click', () => moveAdminActivity(data, index, 1));
+    actions.append(edit, toggle, up, down); card.append(title, meta, actions); list.appendChild(card);
+  });
+}
+async function moveAdminActivity(items, index, direction){
+  const otherIndex = index + direction; if (otherIndex < 0 || otherIndex >= items.length) return;
+  const a = items[index], b = items[otherIndex];
+  const { error: e1 } = await supabaseClient.from('activities').update({ sort_order: b.sort_order }).eq('id', a.id);
+  if (e1) { console.error(e1); alert('تغییر ترتیب انجام نشد.'); return; }
+  const { error: e2 } = await supabaseClient.from('activities').update({ sort_order: a.sort_order }).eq('id', b.id);
+  if (e2) { console.error(e2); alert('تغییر ترتیب کامل نشد.'); return; }
+  await loadActivities(); await renderAdminActivities();
+}
+async function addAdminActivity(){
+  const titleInput = document.getElementById('adminTitle'), descriptionInput = document.getElementById('adminDescription');
+  const title = titleInput.value.trim(); if (!title) { alert('ابتدا عنوان فعالیت را وارد کنید.'); return; }
+  const { data: last, error: readError } = await supabaseClient.from('activities')
+    .select('sort_order').order('sort_order', { ascending: false }).limit(1).maybeSingle();
+  if (readError) { console.error(readError); alert('دریافت ترتیب فعالیت‌ها انجام نشد.'); return; }
+  const { error } = await supabaseClient.from('activities').insert({
+    title, description: descriptionInput.value.trim() || null,
+    category: document.getElementById('adminCategory').value, active: true,
+    sort_order: (last?.sort_order ?? 0) + 1
+  });
+  if (error) { console.error(error); alert('افزودن فعالیت انجام نشد.'); return; }
+  titleInput.value = ''; descriptionInput.value = '';
+  await loadActivities(); await renderAdminActivities();
+}
+document.getElementById('adminAddButton').addEventListener('click', addAdminActivity);
 
 function getLocalActivityDate(){
   const now = new Date();
