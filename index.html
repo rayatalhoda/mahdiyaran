@@ -282,9 +282,18 @@ footer{
   </section>
 
   <section id="adminPanel" class="activity-panel" hidden>
-    <h3 class="section-title">آمار کلی و ناشناس هیئت</h3>
-    <p class="panel-intro">این گزارش فقط آمار تجمیعی فعالیت‌ها را نشان می‌دهد و نام یا مشخصات کاربران را نمایش نمی‌دهد.</p>
+    <h3 class="section-title">آمار کلی هیئت</h3>
+    <p class="panel-intro">آمار کلی به‌صورت تجمیعی نمایش داده می‌شود. مدیر همچنین می‌تواند گزارش فعالیت عضو انتخاب‌شده را مشاهده کند.</p>
     <button type="button" class="muted" id="loadAdminStatsBtn">به‌روزرسانی آمار</button>
+    <h3 class="section-title">گزارش فعالیت اعضا</h3>
+    <p class="panel-intro">نام یک عضو را انتخاب کنید تا سوابق ثبت‌شده او را مشاهده کنید.</p>
+    <div class="add-activity">
+      <select id="adminMemberReportSelect" aria-label="انتخاب عضو برای مشاهده گزارش">
+        <option value="">انتخاب عضو</option>
+      </select>
+      <button type="button" class="muted" id="loadAdminMemberReportBtn">نمایش گزارش عضو</button>
+    </div>
+    <div id="adminMemberReport" aria-live="polite"></div>
     <div id="adminStatsSummary" aria-live="polite"></div>
     <div id="adminStatsActivities"></div>
     <h3 class="section-title">مدیریت فعالیت‌ها (ویژه مدیر)</h3>
@@ -571,8 +580,78 @@ async function loadAdminPanel(){
   if (profile.role !== 'admin') return;
   panel.hidden = false;
   await loadAdminStats();
+  await loadAdminMemberChoices();
   await renderAdminActivities();
 }
+async function loadAdminMemberChoices(){
+  const select=document.getElementById('adminMemberReportSelect');
+  select.replaceChildren();
+  const first=document.createElement('option');
+  first.value='';
+  first.textContent='انتخاب عضو';
+  select.append(first);
+  const {data:people,error}=await supabaseClient.rpc('get_message_recipients');
+  if(error){
+    console.error('Member report recipients error:',error);
+    document.getElementById('adminMemberReport').textContent='فهرست اعضا بارگذاری نشد.';
+    return;
+  }
+  (people||[]).forEach(person=>{
+    const option=document.createElement('option');
+    option.value=person.id;
+    option.textContent=person.full_name||'کاربر بدون نام';
+    select.append(option);
+  });
+  if(!people||people.length===0){
+    const option=document.createElement('option');
+    option.disabled=true;
+    option.textContent='هنوز عضو دیگری ثبت‌نام نکرده است.';
+    select.append(option);
+  }
+}
+async function loadAdminMemberReport(){
+  const memberId=document.getElementById('adminMemberReportSelect').value;
+  const output=document.getElementById('adminMemberReport');
+  output.replaceChildren();
+  if(!memberId){
+    output.textContent='ابتدا یک عضو را انتخاب کنید.';
+    return;
+  }
+  output.textContent='در حال دریافت سوابق...';
+  const {data,error}=await supabaseClient.rpc('get_admin_member_report',{p_member_id:memberId});
+  if(error){
+    console.error('Member report error:',error);
+    output.textContent='دریافت گزارش عضو انجام نشد.';
+    return;
+  }
+  output.replaceChildren();
+  if(!data||data.length===0){
+    output.textContent='برای این عضو هنوز فعالیتی ثبت نشده است.';
+    return;
+  }
+  const grouped=new Map();
+  data.forEach(row=>{
+    if(!grouped.has(row.activity_date)) grouped.set(row.activity_date,[]);
+    grouped.get(row.activity_date).push(row);
+  });
+  grouped.forEach((items,date)=>{
+    const card=document.createElement('article');
+    card.className='admin-item';
+    const heading=document.createElement('strong');
+    const [year,month,day]=date.split('-').map(Number);
+    heading.textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric'}).format(new Date(year,month-1,day,12));
+    const list=document.createElement('ul');
+    items.forEach(item=>{
+      const li=document.createElement('li');
+      li.textContent=(item.category==='doing'?'انجام می‌دهم: ':'ترک می‌کنم: ')+item.activity_title;
+      list.append(li);
+    });
+    card.append(heading,list);
+    output.append(card);
+  });
+}
+document.getElementById('loadAdminMemberReportBtn').addEventListener('click',loadAdminMemberReport);
+
 async function loadAdminStats(){
   const summary=document.getElementById('adminStatsSummary');
   const list=document.getElementById('adminStatsActivities');
@@ -1014,7 +1093,7 @@ document.getElementById('today').textContent =
     <p>این برنامک برای ثبت فعالیت‌های روزانه اعضای هیئت رایةالهدی و ارائه گزارش شخصی طراحی شده است. برای ورود و ارائه خدمات، شناسه حساب ایتا و اطلاعات حساب کاربری مرتبط با آن در سامانه نگهداری می‌شود.</p>
     <ul>
       <li>فعالیت‌های ثبت‌شده و گزارش‌های روزانه هر عضو به‌صورت شخصی نمایش داده می‌شود و اعضای دیگر به آن دسترسی ندارند.</li>
-      <li>مدیر، آمار کلی مشارکت و تعداد ثبت فعالیت‌ها را بدون نمایش نام اعضا مشاهده می‌کند.</li>
+      <li>آمار کلی مشارکت به‌صورت تجمیعی نمایش داده می‌شود. مدیر همچنین می‌تواند با انتخاب عضو، سوابق فعالیت‌های ثبت‌شده همان عضو را مشاهده کند؛ این گزارش برای پیگیری و پشتیبانی از اعضا در نظر گرفته شده است.</li>
       <li>پیام‌های ارسالی و دریافتی برای ارائه قابلیت پیام‌رسانی ذخیره می‌شوند. پیام خصوصی اعضا برای مدیران سامانه قابل دسترسی است.</li>
       <li>اطلاعات فنی و حساب کاربری برای ارائه خدمات در پایگاه داده میزبانی‌شده توسط Supabase پردازش و نگهداری می‌شود.</li>
       <li>اطلاعات اعضا برای اهداف خارج از اداره و بهبود خدمات این برنامک در اختیار دیگر اعضا قرار نمی‌گیرد.</li>
