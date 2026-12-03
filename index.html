@@ -591,7 +591,7 @@ async function loadAdminMemberChoices(){
   first.value='';
   first.textContent='انتخاب عضو';
   select.append(first);
-  const {data:people,error}=await supabaseClient.rpc('get_message_recipients');
+  const {data:people,error}=await supabaseClient.rpc('get_admin_report_members');
   if(error){
     console.error('Member report recipients error:',error);
     document.getElementById('adminMemberReport').textContent='فهرست اعضا بارگذاری نشد.';
