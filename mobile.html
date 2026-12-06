@@ -442,6 +442,9 @@ function renderActivities(items){
 }
 
 async function loadActivities(){
+  const status = document.getElementById('saveStatus');
+  status.textContent = 'در حال دریافت فهرست فعالیت‌ها...';
+
   const { data, error } = await supabaseClient
     .from('activities')
     .select('id, title, description, category')
@@ -450,10 +453,19 @@ async function loadActivities(){
 
   if (error) {
     console.error('Load activities error:', error);
-    document.getElementById('saveStatus').textContent = 'بارگذاری فعالیت‌ها انجام نشد. اتصال اینترنت را بررسی کنید.';
+    status.textContent = 'خطا در بارگذاری فعالیت‌ها: ' + error.message;
     return;
   }
-  renderActivities(data || []);
+
+  const items = data || [];
+  renderActivities(items);
+  const doingCount = items.filter(item => item.category === 'doing').length;
+  const quittingCount = items.filter(item => item.category === 'quitting').length;
+  status.textContent = items.length
+    ? 'فهرست بارگذاری شد: ' + items.length.toLocaleString('fa-IR') +
+      ' فعالیت (' + doingCount.toLocaleString('fa-IR') + ' انجام می‌دهم، ' +
+      quittingCount.toLocaleString('fa-IR') + ' ترک می‌کنم).'
+    : 'هیچ فعالیت فعالی از پایگاه داده دریافت نشد.';
 }
 
 
