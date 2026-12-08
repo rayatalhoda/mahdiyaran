@@ -215,7 +215,7 @@ footer{
 
   <section id="messagesPanel" class="activity-panel" hidden>
     <h3 class="section-title">پیام‌ها و اطلاعیه‌ها</h3>
-    <p class="panel-intro">پیام خصوصی شما با مدیر هیئت و اطلاعیه‌های عمومی در این بخش نمایش داده می‌شود.</p>
+    <p id="messagesIntro" class="panel-intro">پیام‌ها و اطلاعیه‌های مدیر هیئت در این بخش نمایش داده می‌شود.</p>
     <div class="message-compose">
       <select id="messageRecipient" aria-label="گیرنده پیام"></select>
       <textarea id="messageBody" rows="3" maxlength="4000" placeholder="متن پیام خود را بنویسید"></textarea>
@@ -229,20 +229,23 @@ footer{
 
 
   <h3 class="section-title">🌿 برنامهٔ روزانهٔ من</h3>
-  <div class="tabs" role="tablist" aria-label="نوع فعالیت">
-    <button type="button" class="tab active" id="doingTab" onclick="showTab('doing')">انجام می‌دهم</button>
-    <button type="button" class="tab" id="quittingTab" onclick="showTab('quitting')">ترک می‌کنم</button>
+  <div class="activity-accordions">
+    <details id="doingPanel" class="activity-panel activity-accordion">
+      <summary>انجام می‌دهم</summary>
+      <div class="activity-accordion-content">
+        <p class="panel-intro">کارهای خوبی را که می‌خواهی انجام بدهی انتخاب کن:</p>
+        <div id="doingActivities"></div>
+      </div>
+    </details>
+
+    <details id="quittingPanel" class="activity-panel activity-accordion">
+      <summary>ترک می‌کنم</summary>
+      <div class="activity-accordion-content">
+        <p class="panel-intro">عادت یا رفتاری را که تصمیم به ترک آن داری انتخاب کن. بدون سرزنش؛ هر روز فرصت تازه‌ای است.</p>
+        <div id="quittingActivities"></div>
+      </div>
+    </details>
   </div>
-
-  <section id="doingPanel" class="activity-panel">
-    <p class="panel-intro">کارهای خوبی را که می‌خواهی انجام بدهی انتخاب کن:</p>
-    <div id="doingActivities"></div>
-  </section>
-
-  <section id="quittingPanel" class="activity-panel" hidden>
-    <p class="panel-intro">عادت یا رفتاری را که تصمیم به ترک آن داری انتخاب کن. بدون سرزنش؛ هر روز فرصت تازه‌ای است.</p>
-    <div id="quittingActivities"></div>
-  </section>
 
   <section class="progress">
     <p>انتخاب‌های امروز: <strong id="count">۰</strong></p>
@@ -388,14 +391,6 @@ window.addEventListener('pageshow', () => {
   updateProgress();
 });
 
-function showTab(tab){
-  const doing = tab === 'doing';
-  document.getElementById('doingPanel').hidden = !doing;
-  document.getElementById('quittingPanel').hidden = doing;
-  document.getElementById('doingTab').classList.toggle('active',doing);
-  document.getElementById('quittingTab').classList.toggle('active',!doing);
-}
-
 const activityMap = new Map();
 let savedActivityIds = new Set();
 
@@ -478,10 +473,22 @@ async function setupMessaging(isAdmin,userId){
   messagingIsAdmin=isAdmin;
   messagingUserId=userId;
   document.getElementById('messagesPanel').hidden=false;
+  const compose=document.querySelector('.message-compose');
+  if(compose) compose.hidden=!isAdmin;
+  const messageStatus=document.getElementById('messageStatus');
+  if(messageStatus) messageStatus.hidden=!isAdmin;
+  const intro=document.getElementById('messagesIntro');
+  if(intro) intro.textContent=isAdmin
+    ? 'ارسال پیام خصوصی به اعضا و اطلاعیه عمومی از این بخش انجام می‌شود.'
+    : 'پیام‌ها و اطلاعیه‌های مدیر هیئت در این بخش نمایش داده می‌شود.';
+  messagingPeople=new Map();
+  if(!isAdmin){
+    await loadMessages();
+    return;
+  }
   const recipient=document.getElementById('messageRecipient');
   recipient.replaceChildren();
-  messagingPeople=new Map();
-  const {data:people,error}=await supabaseClient.rpc(isAdmin?'get_message_recipients':'get_message_admins');
+  const {data:people,error}=await supabaseClient.rpc('get_message_recipients');
   if(error){
     console.error('Message recipient load error:',error);
     document.getElementById('messageStatus').textContent='فهرست گیرندگان بارگذاری نشد.';
