@@ -140,6 +140,18 @@ footer{
 .tabs .tab.active{background:#08734a;color:white}
 .activity-panel{background:#f8faf7;border-radius:16px;padding:12px;margin-bottom:12px}
 .panel-intro{font-size:13px;color:#66756a;line-height:2;margin:3px 4px 12px}
+.auth-status-card{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#edf7ef,#fffdf5);border:1px solid #dcebdc;border-radius:15px;padding:10px 14px;box-shadow:0 3px 12px #064b320d}
+.auth-status-card p{font-size:12px;line-height:1.9;color:#176443;margin:0;text-align:center}
+.auth-status-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#d9eddd;color:#08734a;font-weight:bold}
+.activity-accordions{display:grid;gap:11px;margin:12px 0 15px}
+.activity-accordion{padding:0;overflow:hidden;border:1px solid #dce8da;border-radius:17px;background:linear-gradient(135deg,#ffffff,#f3f8f1);box-shadow:0 4px 13px #064b320c}
+.activity-accordion summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;color:#075c3c;font-size:15px;font-weight:bold;cursor:pointer}
+.activity-accordion summary::-webkit-details-marker{display:none}
+.activity-accordion summary::after{content:'＋';display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;background:#e2efe2;color:#08734a;font-size:17px;flex:0 0 27px}
+.activity-accordion[open] summary{background:#eaf4e9;border-bottom:1px solid #dce8da}
+.activity-accordion[open] summary::after{content:'−';background:#08734a;color:white}
+.activity-accordion-content{padding:12px 13px 5px}
+.activity-accordion-content .panel-intro{margin-top:0}
 .add-activity{display:flex;gap:8px;margin-top:12px}
 .add-activity input{min-width:0;flex:1;border:1px solid #dce5dc;border-radius:11px;padding:12px;font-family:inherit;font-size:13px}
 .add-activity .add-button{width:82px;padding:10px;font-size:13px}
@@ -209,7 +221,8 @@ footer{
     <div class="date" id="today"></div>
   </section>
 
-  <section class="progress" style="margin-top:15px">
+  <section class="progress auth-status-card" style="margin-top:15px">
+    <span class="auth-status-icon" aria-hidden="true">✓</span>
     <p id="authStatus" role="status" aria-live="polite">در حال آماده‌سازی ورود امن...</p>
   </section>
 
@@ -334,7 +347,7 @@ async function loginWithEitaa() {
     const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
     if (sessionError) throw sessionError;
     if (sessionData.session) {
-      authStatus.textContent = 'ورود شما با موفقیت انجام شده است.';
+      authStatus.textContent = 'خوش آمدید؛ ورود شما با موفقیت انجام شد.';
 await loadActivities();
       await loadTodayLogs();
       await loadAdminPanel();
@@ -371,7 +384,7 @@ return;
     if (verifyError) throw verifyError;
     if (!verified.session) throw new Error('نشست کاربری ایجاد نشد.');
 
-authStatus.textContent = 'ورود شما با موفقیت انجام شد. خدا قوت!';
+authStatus.textContent = 'خوش آمدید؛ ورود شما با موفقیت انجام شد.';
 await loadActivities();
       await loadTodayLogs();
       await loadAdminPanel();
