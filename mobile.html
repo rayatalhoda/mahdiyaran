@@ -169,9 +169,22 @@ footer{
 .report-custom-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .report-custom-dates[hidden]{display:none}
 .report-summary{background:#edf4ed;border-radius:12px;padding:12px;margin:10px 0;font-size:12px;line-height:2}
-.report-day{background:white;border:1px solid #e1e9df;border-radius:12px;padding:12px;margin:10px 0}
-.report-date{font-size:13px;font-weight:bold;color:#075c3c;margin-bottom:8px}
-.report-items{font-size:12px;line-height:2;color:#435448}
+.report-filter-accordion{border:1px solid #dce8da;border-radius:13px;background:#f4f8f2;margin:10px 0;overflow:hidden}
+.report-filter-accordion summary{padding:12px 14px;color:#075c3c;font-size:13px;font-weight:bold;cursor:pointer;list-style:none}
+.report-filter-accordion summary::-webkit-details-marker{display:none}
+.report-filter-accordion summary::after{content:"＋";float:left;color:#08734a}
+.report-filter-accordion[open] summary{background:#eaf4e9;border-bottom:1px solid #dce8da}
+.report-filter-accordion[open] summary::after{content:"−"}
+.report-filter-content{padding:9px 11px}
+.report-filter-content .report-filters{margin:2px 0 8px}
+.report-filter-content button{padding:11px;font-size:14px}
+.report-day{background:white;border:1px solid #e1e9df;border-radius:11px;margin:7px 0;overflow:hidden}
+.report-date{display:block;width:100%;padding:11px 13px;font-size:12px;font-weight:bold;color:#075c3c;cursor:pointer;list-style:none}
+.report-date::-webkit-details-marker{display:none}
+.report-date::after{content:"＋";float:left;color:#08734a}
+.report-day[open] .report-date{background:#f1f7ef;border-bottom:1px solid #e1e9df}
+.report-day[open] .report-date::after{content:"−"}
+.report-items{padding:9px 13px;font-size:12px;line-height:2;color:#435448}
 .report-empty{font-size:12px;color:#778477;text-align:center;padding:12px}
 
 .report-calendar{grid-column:1 / -1;background:#fff;border:1px solid #dce5dc;border-radius:12px;padding:12px;margin-top:8px;box-shadow:0 4px 14px #00000012}
@@ -226,18 +239,7 @@ footer{
     <p id="authStatus" role="status" aria-live="polite">در حال آماده‌سازی ورود امن...</p>
   </section>
 
-  <section id="messagesPanel" class="activity-panel" hidden>
-    <h3 class="section-title">پیام‌ها و اطلاعیه‌ها</h3>
-    <p id="messagesIntro" class="panel-intro">پیام‌ها و اطلاعیه‌های مدیر هیئت در این بخش نمایش داده می‌شود.</p>
-    <div class="message-compose">
-      <select id="messageRecipient" aria-label="گیرنده پیام"></select>
-      <textarea id="messageBody" rows="3" maxlength="4000" placeholder="متن پیام خود را بنویسید"></textarea>
-      <button type="button" id="sendMessageBtn">ارسال پیام</button>
-    </div>
-    <p id="messageStatus" class="storage-note" role="status" aria-live="polite"></p>
-    <button type="button" class="muted" id="refreshMessagesBtn" style="background:#68776c">به‌روزرسانی پیام‌ها</button>
-    <div id="messagesList" aria-live="polite"></div>
-  </section>
+
 
 
 
@@ -266,34 +268,52 @@ footer{
   </section>
   <button type="button" id="saveActivitiesBtn">ثبت فعالیت‌های امروز</button>
   <p id="saveStatus" class="storage-note" role="status" aria-live="polite">پس از انتخاب فعالیت‌ها، دکمه ثبت را بزنید.</p>
+
+  <section id="messagesPanel" class="activity-panel" hidden>
+    <h3 class="section-title">پیام‌ها و اطلاعیه‌ها</h3>
+    <p id="messagesIntro" class="panel-intro">پیام‌ها و اطلاعیه‌های مدیر هیئت در این بخش نمایش داده می‌شود.</p>
+    <div class="message-compose">
+      <select id="messageRecipient" aria-label="گیرنده پیام"></select>
+      <textarea id="messageBody" rows="3" maxlength="4000" placeholder="متن پیام خود را بنویسید"></textarea>
+      <button type="button" id="sendMessageBtn">ارسال پیام</button>
+    </div>
+    <p id="messageStatus" class="storage-note" role="status" aria-live="polite"></p>
+    <button type="button" class="muted" id="refreshMessagesBtn" style="background:#68776c">به‌روزرسانی پیام‌ها</button>
+    <div id="messagesList" aria-live="polite"></div>
+  </section>
   <button type="button" id="openMyReportsBtn" class="muted" style="background:#68776c">رفتن به سوابق من</button>
 
   <section class="activity-panel" id="myReportsPanel">
     <h3 class="section-title">گزارش فعالیت‌های من</h3>
     <p class="panel-intro">گزارش فقط برای حساب خودتان نمایش داده می‌شود.</p>
-    <div class="report-filters">
-      <select id="reportPeriod" aria-label="نوع گزارش">
-        <option value="all">همه سوابق</option>
-        <option value="month">گزارش ماهانه</option>
-        <option value="year">گزارش سالانه</option>
-        <option value="custom">بازه دلخواه</option>
-      </select>
-      <div id="reportMonth" class="report-custom-dates" hidden>
-        <select id="reportMonthNumber" aria-label="ماه شمسی">
-          <option value="1">فروردین</option><option value="2">اردیبهشت</option><option value="3">خرداد</option>
-          <option value="4">تیر</option><option value="5">مرداد</option><option value="6">شهریور</option>
-          <option value="7">مهر</option><option value="8">آبان</option><option value="9">آذر</option>
-          <option value="10">دی</option><option value="11">بهمن</option><option value="12">اسفند</option>
+    <details class="report-filter-accordion">
+      <summary>فیلتر و مرتب‌سازی سوابق</summary>
+      <div class="report-filter-content">
+      <div class="report-filters">
+        <select id="reportPeriod" aria-label="نوع گزارش">
+          <option value="all">همه سوابق</option>
+          <option value="month">گزارش ماهانه</option>
+          <option value="year">گزارش سالانه</option>
+          <option value="custom">بازه دلخواه</option>
         </select>
-        <select id="reportMonthYear" aria-label="سال شمسی"></select>
+        <div id="reportMonth" class="report-custom-dates" hidden>
+          <select id="reportMonthNumber" aria-label="ماه شمسی">
+            <option value="1">فروردین</option><option value="2">اردیبهشت</option><option value="3">خرداد</option>
+            <option value="4">تیر</option><option value="5">مرداد</option><option value="6">شهریور</option>
+            <option value="7">مهر</option><option value="8">آبان</option><option value="9">آذر</option>
+            <option value="10">دی</option><option value="11">بهمن</option><option value="12">اسفند</option>
+          </select>
+          <select id="reportMonthYear" aria-label="سال شمسی"></select>
+        </div>
+        <select id="reportYear" aria-label="سال گزارش به شمسی" hidden></select>
+        <div id="reportCustomDates" class="report-custom-dates" hidden>
+          <input id="reportStart" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" aria-label="از تاریخ">
+          <input id="reportEnd" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" aria-label="تا تاریخ">
+        </div>
       </div>
-      <select id="reportYear" aria-label="سال گزارش به شمسی" hidden></select>
-      <div id="reportCustomDates" class="report-custom-dates" hidden>
-        <input id="reportStart" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" aria-label="از تاریخ">
-        <input id="reportEnd" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" aria-label="تا تاریخ">
+        <button type="button" id="loadMyReportsBtn" class="muted" style="background:#68776c">نمایش گزارش</button>
       </div>
-    </div>
-    <button type="button" id="loadMyReportsBtn" class="muted" style="background:#68776c">نمایش گزارش</button>
+    </details>
     <div id="myReportsSummary" aria-live="polite"></div>
     <div id="myReportsList" aria-live="polite"></div>
   </section>
@@ -1066,15 +1086,15 @@ async function loadMyReports(){
 
   list.replaceChildren();
   grouped.forEach((items, date) => {
-    const card = document.createElement('div');
+    const card = document.createElement('details');
     card.className = 'report-day';
-    const heading = document.createElement('div');
+    const heading = document.createElement('summary');
     heading.className = 'report-date';
-    heading.textContent = formatPersianDate(date);
-    const details = document.createElement('div');
-    details.className = 'report-items';
-    details.textContent = items.map((title, index) => (index + 1) + '. ' + title).join('؛ ');
-    card.append(heading, details);
+    heading.textContent = formatPersianDate(date) + ' · ' + items.length.toLocaleString('fa-IR') + ' فعالیت';
+    const itemList = document.createElement('div');
+    itemList.className = 'report-items';
+    itemList.textContent = items.map((title, index) => (index + 1) + '. ' + title).join('؛ ');
+    card.append(heading, itemList);
     list.appendChild(card);
   });
 }
