@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <title>یاران امام زمان (عج)</title>
 <style>
 @font-face{
@@ -372,7 +373,18 @@ footer{
   هیئت رایةالهدی | برنامک یاران امام زمان (عج)
 </footer>
 
-<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+
+<script>
+try {
+  const eitaaApp = window.Eitaa && window.Eitaa.WebApp;
+  if (eitaaApp) {
+    if (typeof eitaaApp.ready === 'function') eitaaApp.ready();
+    if (typeof eitaaApp.expand === 'function') eitaaApp.expand();
+  }
+} catch (error) {
+  console.warn('Eitaa SDK initialization:', error);
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // Fallback if jsDelivr is blocked (common in Iran): load supabase from unpkg
