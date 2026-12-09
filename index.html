@@ -238,14 +238,6 @@ footer{
 .support-links a{color:#176b3a;text-decoration:none;font-weight:700}
 
 </style>
-<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-// Fallback if jsDelivr is blocked (common in Iran): load supabase from unpkg
-if(!window.supabase){
-  document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
-}
-</script>
 </head>
 <body>
 
@@ -380,6 +372,14 @@ if(!window.supabase){
   هیئت رایةالهدی | برنامک یاران امام زمان (عج)
 </footer>
 
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Fallback if jsDelivr is blocked (common in Iran): load supabase from unpkg
+if(!window.supabase){
+  document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
+}
+</script>
 <script>
 const SUPABASE_URL = 'https://kymszknggtztnkavcfgx.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iOCQ4MT7v5RKSqDs2X25Wg_XX5bdpkl';
