@@ -240,6 +240,12 @@ footer{
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Fallback if jsDelivr is blocked (common in Iran): load supabase from unpkg
+if(!window.supabase){
+  document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
+}
+</script>
 </head>
 <body>
 
@@ -377,61 +383,87 @@ footer{
 <script>
 const SUPABASE_URL = 'https://kymszknggtztnkavcfgx.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iOCQ4MT7v5RKSqDs2X25Wg_XX5bdpkl';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const authStatus = document.getElementById('authStatus');
+let supabaseClient = null;
+if(!window.supabase){
+  authStatus.textContent = 'اتصال به سرور برقرار نشد (CDN مسدود است). VPN را روشن کنید و دوباره وارد شوید.';
+  console.error('supabase SDK not loaded - both CDNs blocked');
+} else {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+}
+// Clean tracking params like ?utm_source that break Eitaa validation / caching
+(function(){ try{
+  const u = new URL(location.href);
+  if(u.searchParams.has('utm_source')){ u.searchParams.delete('utm_source'); history.replaceState(null,'',u.toString()); }
+}catch(e){} })();
 
 async function loginWithEitaa() {
   try {
-    const webApp = window.Eitaa && window.Eitaa.WebApp;
-    if (webApp && typeof webApp.ready === 'function') webApp.ready();
-    if (webApp && typeof webApp.expand === 'function') webApp.expand();
-
-    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-    if (sessionError) throw sessionError;
-    if (sessionData.session) {
-      authStatus.textContent = 'خوش آمدید؛ ورود شما با موفقیت انجام شد.';
-await loadActivities();
-      await loadTodayLogs();
-      await loadAdminPanel();
-return;
+    if(!supabaseClient){
+      // Still try to show public activities so page is not blank
+      try{ await loadActivities(); }catch(e){}
+      return;
+    }
+    let webApp = null;
+    try{ webApp = window.Eitaa && window.Eitaa.WebApp ? window.Eitaa.WebApp : null; }catch(e){}
+    if(webApp){
+      try{ if(typeof webApp.ready==='function') webApp.ready(); }catch(e){}
+      try{ if(typeof webApp.expand==='function') webApp.expand(); }catch(e){}
+    } else {
+      console.warn('Eitaa SDK not found - probably opened outside Eitaa or developer.eitaa.com blocked');
     }
 
-    const initData = webApp && webApp.initData;
-    if (!initData) {
-      authStatus.textContent = 'برای ورود امن، برنامک را از داخل ایتا باز کنید.';
+    // 1) Existing session?
+    try{
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if(sessionData && sessionData.session){
+        authStatus.textContent = 'خوش آمدید؛ ورود شما با موفقیت انجام شد.';
+        await loadActivities();
+        try{ await loadTodayLogs(); }catch(e){}
+        try{ await loadAdminPanel(); }catch(e){}
+        return;
+      }
+    }catch(e){ console.warn('getSession failed', e); }
+
+    // 2) No session -> try public content first so page never stays blank
+    try{ await loadActivities(); }catch(e){ console.warn(e); }
+
+    const initData = webApp && webApp.initData ? webApp.initData : null;
+    if(!initData){
+      authStatus.textContent = 'برای ثبت و گزارش، برنامک را از داخل ایتا (دکمه برنامه) باز کنید. مشاهده فهرست بدون ورود آزاد است.';
       return;
     }
 
     authStatus.textContent = 'در حال بررسی هویت شما...';
-    const loginResponse = await fetch(SUPABASE_URL + '/functions/v1/eitaa-login', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_PUBLISHABLE_KEY
-      },
-      body: JSON.stringify({ initData })
-    });
-    const data = await loginResponse.json().catch(() => null);
-    if (!loginResponse.ok) {
-      throw new Error((data && data.error) || ('خطای سرور: ' + loginResponse.status));
-    }
-    if (!data || !data.success || !data.token_hash) {
-      throw new Error('پاسخ ورود از سرور کامل نیست.');
-    }
-
+    const ctrl = new AbortController();
+    const t = setTimeout(()=>ctrl.abort(), 15000);
+    let loginResponse = null;
+    try{
+      loginResponse = await fetch(SUPABASE_URL + '/functions/v1/eitaa-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_PUBLISHABLE_KEY },
+        body: JSON.stringify({ initData }),
+        signal: ctrl.signal
+      });
+    } finally { clearTimeout(t); }
+    const data = await loginResponse.json().catch(()=>null);
+    if(!loginResponse.ok) throw new Error((data && data.error) || ('خطای سرور: ' + loginResponse.status));
+    if(!data || !data.success || !data.token_hash) throw new Error('پاسخ ورود از سرور کامل نیست.');
     const { data: verified, error: verifyError } = await supabaseClient.auth.verifyOtp({
-      token_hash: data.token_hash,
-      type: data.type || 'magiclink'
+      token_hash: data.token_hash, type: data.type || 'magiclink'
     });
-    if (verifyError) throw verifyError;
-    if (!verified.session) throw new Error('نشست کاربری ایجاد نشد.');
-
-authStatus.textContent = 'خوش آمدید؛ ورود شما با موفقیت انجام شد.';
-await loadActivities();
-      await loadTodayLogs();
-      await loadAdminPanel();
-} catch (error) {    console.error('Eitaa login error:', error);
-    authStatus.textContent = 'خطای ورود: ' + (error && error.message ? error.message : 'خطای نامشخص');
+    if(verifyError) throw verifyError;
+    if(!verified.session) throw new Error('نشست کاربری ایجاد نشد.');
+    authStatus.textContent = 'خوش آمدید؛ ورود شما با موفقیت انجام شد.';
+    try{ await loadTodayLogs(); }catch(e){}
+    try{ await loadAdminPanel(); }catch(e){}
+  } catch(error){
+    console.error('Eitaa login error:', error);
+    let msg = (error && error.message) ? error.message : 'خطای نامشخص';
+    if(error && error.name==='AbortError') msg = 'سرور پاسخ نداد (اینترنت/VPN را بررسی کنید)';
+    authStatus.textContent = 'خطای ورود: ' + msg + ' — فهرست برنامه‌ها بالا نمایش داده می‌شود.';
+    // keep page usable even if login failed
+    try{ await loadActivities(); }catch(e){}
   }
 }
 
@@ -489,6 +521,7 @@ function renderActivities(items){
 
 async function loadActivities(){
   const status = document.getElementById('saveStatus');
+  if(!supabaseClient){ status.textContent = 'عدم اتصال به پایگاه داده. VPN را بررسی کنید و صفحه را رفرش کنید.'; return; }
   status.textContent = 'در حال دریافت فهرست فعالیت‌ها...';
 
   const { data, error } = await supabaseClient
@@ -1186,5 +1219,5 @@ document.getElementById('today').textContent =
   </details>
 </section>
 
-</body>
+<script>window.__CF$cv$params={r:'a6731ae66aa8363c',t:'MTc5NjgwOTgyMQ==',u:'01a25a360ddc771093541c033c53860d',ut:'CuzLXBeJo5Phin8FmD6x-9sBzU4Le7501ch6YeGyU1-W1GAD2yjz0piwbEDhom1Kx9T88jIe6BxtfdcfyG3c3wmh3_KPvUhbSKMydjNz6IBWSL72i0wSNdvM-eK3HOLs5zbXLY8fgcEXq1nVifEyzjtrU_QORG9kz-lng7OvImbILxCgAx_1d8KS1AJizwED3A',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a6731ae66aa8363c',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 </html>
