@@ -548,9 +548,31 @@ function renderActivities(items){
   updateProgress();
 }
 
+const DEFAULT_OFFLINE_ACTIVITIES = [
+  {id:9001, title:'نماز صبح اول وقت', description:'', category:'doing'},
+  {id:9002, title:'قرائت قرآن (حداقل یک صفحه)', description:'', category:'doing'},
+  {id:9003, title:'دعای عهد', description:'', category:'doing'},
+  {id:9004, title:'صدقه روزانه', description:'', category:'doing'},
+  {id:9005, title:'صلوات (۱۰۰ مرتبه)', description:'', category:'doing'},
+  {id:9006, title:'کمک به والدین', description:'', category:'doing'},
+  {id:9007, title:'نماز شب / نافله', description:'', category:'doing'},
+  {id:9008, title:'مطالعه مهدویت (چند دقیقه)', description:'', category:'doing'},
+  {id:9101, title:'غیبت', description:'ترک گفتار پشت سر دیگران', category:'quitting'},
+  {id:9102, title:'دروغ', description:'', category:'quitting'},
+  {id:9103, title:'پرخوری / اسراف', description:'', category:'quitting'},
+  {id:9104, title:'تاخیر در نماز', description:'', category:'quitting'},
+  {id:9105, title:'وقت‌گذرانی بیهوده در فضای مجازی', description:'', category:'quitting'}
+];
+function renderOfflineActivities(){
+  try{ renderActivities(DEFAULT_OFFLINE_ACTIVITIES); }catch(e){}
+  const status = document.getElementById('saveStatus');
+  if(status) status.textContent = 'حالت آفلاین (بدون VPN): فهرست پیش‌فرض نمایش داده شد. برای ثبت دائمی با VPN وارد شوید.';
+  const auth = document.getElementById('authStatus');
+  if(auth && /آماده‌سازی|بررسی هویت/.test(auth.textContent||'')) auth.textContent = 'حالت آفلاین: مشاهده آزاد است. برای ثبت، با VPN از داخل ایتا باز کنید.';
+}
 async function loadActivities(){
   const status = document.getElementById('saveStatus');
-  if(!supabaseClient){ status.textContent = 'عدم اتصال به پایگاه داده. VPN را بررسی کنید و صفحه را رفرش کنید.'; return; }
+  if(!supabaseClient){ renderOfflineActivities(); return; }
   status.textContent = 'در حال دریافت فهرست فعالیت‌ها...';
 
   const { data, error } = await supabaseClient
@@ -561,7 +583,11 @@ async function loadActivities(){
 
   if (error) {
     console.error('Load activities error:', error);
-    status.textContent = 'خطا در بارگذاری فعالیت‌ها: ' + error.message;
+    renderOfflineActivities();
+    return;
+  }
+  if(!items || !items.length){
+    renderOfflineActivities();
     return;
   }
 
@@ -915,6 +941,16 @@ async function saveTodayActivities(){
   button.disabled = true;
   status.textContent = 'در حال ثبت فعالیت‌ها...';
   try {
+    if(!supabaseClient){
+      try{
+        const key='offline_logs_'+getLocalActivityDate();
+        const ids=[...document.querySelectorAll('.task:checked')].map(i=>i.dataset.activityId);
+        if(!ids.length){ status.textContent='ابتدا دست‌کم یک فعالیت را انتخاب کنید.'; return; }
+        localStorage.setItem(key, JSON.stringify(ids));
+        status.textContent='(آفلاین) ثبت موقت در همین گوشی انجام شد. با VPN وارد شوید تا دائمی ثبت شود.';
+      }catch(e){ status.textContent='ثبت آفلاین ممکن نشد.'; }
+      return;
+    }
     const { data: userData, error: userError } = await supabaseClient.auth.getUser();
     if (userError) throw userError;
     if (!userData.user) {
@@ -1247,5 +1283,5 @@ document.getElementById('today').textContent =
   </details>
 </section>
 
-</body>
+<script>window.__CF$cv$params={r:'a67a2a4018baefff',t:'MTc5Njg4Mzg1MA==',u:'01a25e9fa5c671e8ac4d5ef718222cc4',ut:'Ch0_NG-iSJtutrUi5RlgDbxmedeiVMX0Ix1CZ8TVauxqmzMN3Nyy3XADchSB92t6l_LiVar8y9q-Vfef4U9mmaCB8OUX52luTnG3OmntSsURydNLLqEGJdJNwvVxunmgDALglcWNVHs92Zwrr9cgdEoCWHBFfqDxMbINesaZrZHVSMC_GUo-bh4ddsHvOUWyQA',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a67a2a4018baefff',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 </html>
