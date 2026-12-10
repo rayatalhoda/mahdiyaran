@@ -489,7 +489,7 @@ async function loginWithEitaa() {
   } catch(error){
     console.error('Eitaa login error:', error);
     let msg = (error && error.message) ? error.message : 'خطای نامشخص';
-    if(error && error.name==='AbortError') msg = 'سرور پاسخ نداد (اینترنت/VPN را بررسی کنید)';
+    if(error && error.name==='AbortError') msg = 'سرور پاسخ نداد (اتصال اینترنت را بررسی کنید)';
     authStatus.textContent = 'خطای ورود: ' + msg + ' — فهرست برنامه‌ها بالا نمایش داده می‌شود.';
     // keep page usable even if login failed
     try{ await loadActivities(); }catch(e){}
@@ -566,9 +566,9 @@ const DEFAULT_OFFLINE_ACTIVITIES = [
 function renderOfflineActivities(){
   try{ renderActivities(DEFAULT_OFFLINE_ACTIVITIES); }catch(e){}
   const status = document.getElementById('saveStatus');
-  if(status) status.textContent = 'حالت آفلاین (بدون VPN): فهرست پیش‌فرض نمایش داده شد. برای ثبت دائمی با VPN وارد شوید.';
+  if(status) status.textContent = 'حالت آفلاین: فهرست پیش‌فرض نمایش داده شد. برای ثبت دائمی از داخل ایتا وارد شوید.';
   const auth = document.getElementById('authStatus');
-  if(auth && /آماده‌سازی|بررسی هویت/.test(auth.textContent||'')) auth.textContent = 'حالت آفلاین: مشاهده آزاد است. برای ثبت، با VPN از داخل ایتا باز کنید.';
+  if(auth && /آماده‌سازی|بررسی هویت/.test(auth.textContent||'')) auth.textContent = 'حالت آفلاین: مشاهده آزاد است. برای ثبت از داخل ایتا باز کنید.';
 }
 async function loadActivities(){
   const status = document.getElementById('saveStatus');
@@ -947,7 +947,7 @@ async function saveTodayActivities(){
         const ids=[...document.querySelectorAll('.task:checked')].map(i=>i.dataset.activityId);
         if(!ids.length){ status.textContent='ابتدا دست‌کم یک فعالیت را انتخاب کنید.'; return; }
         localStorage.setItem(key, JSON.stringify(ids));
-        status.textContent='(آفلاین) ثبت موقت در همین گوشی انجام شد. با VPN وارد شوید تا دائمی ثبت شود.';
+        status.textContent='(آفلاین) ثبت موقت در همین گوشی انجام شد. برای ثبت دائمی از داخل ایتا وارد شوید.';
       }catch(e){ status.textContent='ثبت آفلاین ممکن نشد.'; }
       return;
     }
@@ -1283,5 +1283,5 @@ document.getElementById('today').textContent =
   </details>
 </section>
 
-<script>window.__CF$cv$params={r:'a67a2a4018baefff',t:'MTc5Njg4Mzg1MA==',u:'01a25e9fa5c671e8ac4d5ef718222cc4',ut:'Ch0_NG-iSJtutrUi5RlgDbxmedeiVMX0Ix1CZ8TVauxqmzMN3Nyy3XADchSB92t6l_LiVar8y9q-Vfef4U9mmaCB8OUX52luTnG3OmntSsURydNLLqEGJdJNwvVxunmgDALglcWNVHs92Zwrr9cgdEoCWHBFfqDxMbINesaZrZHVSMC_GUo-bh4ddsHvOUWyQA',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a67a2a4018baefff',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+<script>window.__CF$cv$params={r:'a67a87d00f77b1c0',t:'MTc5Njg4NzY4Mg==',u:'01a25eda1fb776819a6de8f3e96d535d',ut:'CtQzH5txRNUFj6WEpWDB49k9504X6pVq1uoSuXcF5OnSFH8ilxi_mu7xsLPvezENZRzlh1LaU9Rae_Ztg3oaB-pEdOBs3TKVOhSfVI__yPjfUcJ0MwIz6zyckWKmxMBMuGUjgGbxvuUKQEFjvxMU15cgbdZjQZ2H4RFzNhvZO8X5ChsXodvbL1jRh7vpGzJFtw',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a67a87d00f77b1c0',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 </html>
