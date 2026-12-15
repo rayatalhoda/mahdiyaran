@@ -392,6 +392,11 @@ const authStatus = document.getElementById('authStatus');
 
 async function loginWithEitaa() {
   try {
+    if (!supabaseClient) {
+      authStatus.textContent = 'اتصال به سامانه ورود برقرار نشد؛ لطفاً صفحه را دوباره باز کنید.';
+      await loadActivities();
+      return;
+    }
     const webApp = window.Eitaa && window.Eitaa.WebApp;
     if (webApp && typeof webApp.ready === 'function') webApp.ready();
     if (webApp && typeof webApp.expand === 'function') webApp.expand();
@@ -1161,7 +1166,7 @@ document.getElementById('openMyReportsBtn').addEventListener('click', () => {
 });
 document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
 renderOfflineActivities();
-loadActivities();
+loginWithEitaa();
 updateProgress();
 
 document.getElementById('today').textContent =
