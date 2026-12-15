@@ -592,12 +592,11 @@ async function loadActivities(){
     renderOfflineActivities();
     return;
   }
-  if(!items || !items.length){
+  const items = data || [];
+  if(!items.length){
     renderOfflineActivities();
     return;
   }
-
-  const items = data || [];
   renderActivities(items);
   const doingCount = items.filter(item => item.category === 'doing').length;
   const quittingCount = items.filter(item => item.category === 'quitting').length;
