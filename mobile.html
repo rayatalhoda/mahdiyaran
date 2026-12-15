@@ -445,12 +445,32 @@ await loadActivities();
   }
 }
 
-loginWithEitaa();
 
 window.addEventListener('pageshow', () => {
   document.querySelectorAll('.task').forEach(input => { input.checked = false; });
   updateProgress();
 });
+
+const DEFAULT_OFFLINE_ACTIVITIES = [
+  {id:9001,title:'نماز صبح اول وقت',description:'',category:'doing'},
+  {id:9002,title:'قرائت قرآن (حداقل یک صفحه)',description:'',category:'doing'},
+  {id:9003,title:'دعای عهد',description:'',category:'doing'},
+  {id:9004,title:'صدقه روزانه',description:'',category:'doing'},
+  {id:9005,title:'صلوات (۱۰۰ مرتبه)',description:'',category:'doing'},
+  {id:9006,title:'کمک به والدین',description:'',category:'doing'},
+  {id:9007,title:'نماز شب / نافله',description:'',category:'doing'},
+  {id:9008,title:'مطالعه مهدویت (چند دقیقه)',description:'',category:'doing'},
+  {id:9101,title:'غیبت',description:'ترک گفتار پشت سر دیگران',category:'quitting'},
+  {id:9102,title:'دروغ',description:'',category:'quitting'},
+  {id:9103,title:'پرخوری / اسراف',description:'',category:'quitting'},
+  {id:9104,title:'تاخیر در نماز',description:'',category:'quitting'},
+  {id:9105,title:'وقت‌گذرانی بیهوده در فضای مجازی',description:'',category:'quitting'}
+];
+function renderOfflineActivities(){
+  renderActivities(DEFAULT_OFFLINE_ACTIVITIES);
+  const status=document.getElementById('saveStatus');
+  if(status) status.textContent='فهرست پیش‌فرض نمایش داده شد؛ برای ثبت دائمی از داخل ایتا وارد شوید.';
+}
 
 const activityMap = new Map();
 let savedActivityIds = new Set();
@@ -498,6 +518,7 @@ function renderActivities(items){
 }
 
 async function loadActivities(){
+  if(!supabaseClient){ renderOfflineActivities(); return; }
   const status = document.getElementById('saveStatus');
   status.textContent = 'در حال دریافت فهرست فعالیت‌ها...';
 
@@ -509,11 +530,13 @@ async function loadActivities(){
 
   if (error) {
     console.error('Load activities error:', error);
-    status.textContent = 'خطا در بارگذاری فعالیت‌ها: ' + error.message;
+    console.error('Load activities error:', error);
+    renderOfflineActivities();
     return;
   }
 
   const items = data || [];
+  if(!items.length){ renderOfflineActivities(); return; }
   renderActivities(items);
   const doingCount = items.filter(item => item.category === 'doing').length;
   const quittingCount = items.filter(item => item.category === 'quitting').length;
@@ -1137,6 +1160,7 @@ document.getElementById('openMyReportsBtn').addEventListener('click', () => {
   panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
+renderOfflineActivities();
 loadActivities();
 updateProgress();
 
