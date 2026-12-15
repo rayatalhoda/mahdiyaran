@@ -671,23 +671,32 @@ async function deleteMessage(messageId,button){
   await loadMessages();
 }
 async function sendMessage(){
-  const recipient=document.getElementById('messageRecipient').value;
-  const body=document.getElementById('messageBody').value.trim();
   const status=document.getElementById('messageStatus');
-  if(!body){status.textContent='لطفاً متن پیام را بنویسید.';return;}
-  if(!recipient){status.textContent='گیرنده پیام را انتخاب کنید.';return;}
-  const isBroadcast=messagingIsAdmin&&recipient==='__all__';
-  const {error}=await supabaseClient.from('messages').insert({
-    sender_id:messagingUserId,recipient_id:isBroadcast?null:recipient,is_broadcast:isBroadcast,body
-  });
-  if(error){
-    console.error('Send message error:',error);
-    status.textContent='ارسال پیام انجام نشد. دوباره تلاش کنید.';
-    return;
+  status.hidden=false;
+  status.textContent='در حال ارسال پیام...';
+  try{
+    const recipient=document.getElementById('messageRecipient').value;
+    const body=document.getElementById('messageBody').value.trim();
+    if(!body){status.textContent='لطفاً متن پیام را بنویسید.';return;}
+    if(!recipient){status.textContent='گیرنده پیام مشخص نیست؛ صفحه را تازه‌سازی کنید.';return;}
+    if(!supabaseClient){status.textContent='ارتباط با پایگاه داده برقرار نیست؛ صفحه را دوباره باز کنید.';return;}
+    if(!messagingUserId){status.textContent='شناسه حساب شما آماده نیست؛ دوباره وارد شوید.';return;}
+    const isBroadcast=messagingIsAdmin&&recipient==='__all__';
+    const {error}=await supabaseClient.from('messages').insert({
+      sender_id:messagingUserId,recipient_id:isBroadcast?null:recipient,is_broadcast:isBroadcast,body
+    });
+    if(error){
+      console.error('Send message error:',error);
+      status.textContent='خطای ثبت پیام: '+(error.message||error.code||'دسترسی نامعتبر');
+      return;
+    }
+    document.getElementById('messageBody').value='';
+    status.textContent='پیام با موفقیت ارسال شد.';
+    await loadMessages();
+  }catch(error){
+    console.error('Unexpected send message error:',error);
+    status.textContent='خطای برنامه هنگام ارسال: '+(error.message||'خطای نامشخص');
   }
-  document.getElementById('messageBody').value='';
-  status.textContent='پیام با موفقیت ارسال شد.';
-  await loadMessages();
 }
 document.getElementById('sendMessageBtn').addEventListener('click',sendMessage);
 document.getElementById('refreshMessagesBtn').addEventListener('click',loadMessages);
