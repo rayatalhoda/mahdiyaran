@@ -502,7 +502,6 @@ async function loginWithEitaa() {
   }
 }
 
-loginWithEitaa();
 
 window.addEventListener('pageshow', () => {
   document.querySelectorAll('.task').forEach(input => { input.checked = false; });
@@ -1247,6 +1246,9 @@ document.getElementById('openMyReportsBtn').addEventListener('click', () => {
 });
 document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
 updateProgress();
+
+renderOfflineActivities();
+loginWithEitaa();
 
 document.getElementById('today').textContent =
   'امروز: ' + new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year:'numeric', month:'long', day:'numeric' }).format(new Date());
