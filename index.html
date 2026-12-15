@@ -629,8 +629,7 @@ async function setupMessaging(isAdmin,userId){
   recipient.replaceChildren();
   if(!isAdmin){
     recipient.hidden=true;
-    const {data:admins,error:adminError}=await supabaseClient.from('profiles')
-      .select('id').eq('role','admin').limit(1);
+    const {data:admins,error:adminError}=await supabaseClient.rpc('get_message_admin');
     if(adminError || !admins || admins.length===0){
       console.error('Admin recipient lookup error:',adminError);
       const status=document.getElementById('messageStatus');
@@ -639,7 +638,7 @@ async function setupMessaging(isAdmin,userId){
       return;
     }
     const option=document.createElement('option');
-    option.value=admins[0].id;
+    option.value=admins[0].admin_id;
     option.textContent='مدیر هیئت';
     recipient.append(option);
     await loadMessages();
