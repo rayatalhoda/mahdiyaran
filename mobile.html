@@ -563,20 +563,35 @@ async function setupMessaging(isAdmin,userId){
   messagingUserId=userId;
   document.getElementById('messagesPanel').hidden=false;
   const compose=document.querySelector('.message-compose');
-  if(compose) compose.hidden=!isAdmin;
+  if(compose) compose.hidden=false;
   const messageStatus=document.getElementById('messageStatus');
-  if(messageStatus) messageStatus.hidden=!isAdmin;
+  if(messageStatus) messageStatus.hidden=false;
   const intro=document.getElementById('messagesIntro');
   if(intro) intro.textContent=isAdmin
     ? 'ارسال پیام خصوصی به اعضا و اطلاعیه عمومی از این بخش انجام می‌شود.'
-    : 'پیام‌ها و اطلاعیه‌های مدیر هیئت در این بخش نمایش داده می‌شود.';
+    : 'پیام‌های مدیر را ببینید یا از همین بخش برای مدیر هیئت پیام بفرستید.';
   messagingPeople=new Map();
+  const recipient=document.getElementById('messageRecipient');
+  recipient.replaceChildren();
   if(!isAdmin){
+    recipient.hidden=true;
+    const {data:admins,error:adminError}=await supabaseClient.from('profiles')
+      .select('id').eq('role','admin').limit(1);
+    if(adminError || !admins || admins.length===0){
+      console.error('Admin recipient lookup error:',adminError);
+      const status=document.getElementById('messageStatus');
+      status.textContent='شناسه مدیر برای ارسال پیام پیدا نشد.';
+      await loadMessages();
+      return;
+    }
+    const option=document.createElement('option');
+    option.value=admins[0].id;
+    option.textContent='مدیر هیئت';
+    recipient.append(option);
     await loadMessages();
     return;
   }
-  const recipient=document.getElementById('messageRecipient');
-  recipient.replaceChildren();
+  recipient.hidden=false;
   const {data:people,error}=await supabaseClient.rpc('get_message_recipients');
   if(error){
     console.error('Message recipient load error:',error);
