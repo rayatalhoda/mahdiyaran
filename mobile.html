@@ -387,7 +387,7 @@ footer{
 <script>
 const SUPABASE_URL = 'https://kymszknggtztnkavcfgx.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iOCQ4MT7v5RKSqDs2X25Wg_XX5bdpkl';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 const authStatus = document.getElementById('authStatus');
 
 async function loginWithEitaa() {
@@ -451,6 +451,9 @@ window.addEventListener('pageshow', () => {
   updateProgress();
 });
 
+const activityMap = new Map();
+let savedActivityIds = new Set();
+
 const DEFAULT_OFFLINE_ACTIVITIES = [
   {id:9001,title:'نماز صبح اول وقت',description:'',category:'doing'},
   {id:9002,title:'قرائت قرآن (حداقل یک صفحه)',description:'',category:'doing'},
@@ -471,9 +474,6 @@ function renderOfflineActivities(){
   const status=document.getElementById('saveStatus');
   if(status) status.textContent='فهرست پیش‌فرض نمایش داده شد؛ برای ثبت دائمی از داخل ایتا وارد شوید.';
 }
-
-const activityMap = new Map();
-let savedActivityIds = new Set();
 
 function updateProgress(){
   const tasks = [...document.querySelectorAll('.task')];
