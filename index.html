@@ -1302,20 +1302,11 @@ async function loadMyReports(){
 }
 
 
-async async function shareProgramLink(){
+async function shareProgramLink(){
  const url='https://eitaa.com/mhdyar_app/yaran_emamzaman';
  const intro='برنامک «یاران امام زمان (عج)»؛ برای ثبت اعمال روزانه، خودسازی و تقویت ارتباط معنوی با امام زمان (عج).';
- try{
-  if(navigator.share){await navigator.share({title:'یاران امام زمان (عج)',text:intro,url});return;}
-  const eitaaShareUrl='https://eitaa.com/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(intro);
-  window.location.href=eitaaShareUrl;
- }catch(error){
-  if(error&&error.name==='AbortError')return;
-  try{
-   if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(intro+' '+url);alert('اشتراک‌گذاری مستقیم در دسترس نبود؛ متن و لینک کپی شد.');}
-   else{prompt('متن و لینک معرفی را کپی کنید:',intro+' '+url);}
-  }catch(copyError){prompt('متن و لینک معرفی را کپی کنید:',intro+' '+url);}
- }
+ const eitaaShareUrl='https://eitaa.com/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(intro);
+ window.location.href=eitaaShareUrl;
 }
 function exportMyReportPDF(){
  const list=document.getElementById('myReportsList');
