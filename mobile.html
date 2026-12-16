@@ -494,8 +494,6 @@ function renderOfflineActivities(){
   if(status) status.textContent='فهرست پیش‌فرض نمایش داده شد؛ برای ثبت دائمی از داخل ایتا وارد شوید.';
 }
 
-// نمایش فوری فعالیت‌ها؛ پیش از پایان ورود و دریافت اطلاعات آنلاین
-renderOfflineActivities();
 
 function updateProgress(){
   const tasks = [...document.querySelectorAll('.task')];
@@ -1220,8 +1218,10 @@ document.getElementById('openMyReportsBtn').addEventListener('click', () => {
 });
 document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
 
-loginWithEitaa();
 updateProgress();
+renderOfflineActivities();
+
+loginWithEitaa();
 
 document.getElementById('today').textContent =
   'امروز: ' + new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year:'numeric', month:'long', day:'numeric' }).format(new Date());
