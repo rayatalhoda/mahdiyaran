@@ -494,6 +494,9 @@ function renderOfflineActivities(){
   if(status) status.textContent='فهرست پیش‌فرض نمایش داده شد؛ برای ثبت دائمی از داخل ایتا وارد شوید.';
 }
 
+// نمایش فوری فعالیت‌ها؛ پیش از پایان ورود و دریافت اطلاعات آنلاین
+renderOfflineActivities();
+
 function updateProgress(){
   const tasks = [...document.querySelectorAll('.task')];
   const selected = tasks.filter(t => t.checked).length;
@@ -1216,7 +1219,7 @@ document.getElementById('openMyReportsBtn').addEventListener('click', () => {
   panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
-renderOfflineActivities();
+
 loginWithEitaa();
 updateProgress();
 
