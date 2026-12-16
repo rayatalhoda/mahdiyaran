@@ -255,6 +255,10 @@ footer{
 .support-links{display:flex;flex-wrap:wrap;gap:12px}
 .support-links a{color:#176b3a;text-decoration:none;font-weight:700}
 
+
+.share-export-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.share-export-actions button{font-size:13px;padding:11px}
+@media print{body *{visibility:hidden!important}#myReportsPanel,#myReportsPanel *{visibility:visible!important}#myReportsPanel{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;box-shadow:none!important;border:0!important}#myReportsPanel .report-filter-accordion,#myReportsPanel .share-export-actions{display:none!important}#myReportsPanel .report-day{break-inside:avoid}}
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -325,6 +329,7 @@ footer{
     <div id="messagesList" aria-live="polite"></div>
   </section>
   <button type="button" id="openMyReportsBtn" class="muted" style="background:#68776c">رفتن به سوابق من</button>
+  <button type="button" id="shareProgramBtn" class="muted" style="background:#98752c;margin-top:8px">معرفی و اشتراک برنامک</button>
 
   <div class="ornamental-divider" aria-hidden="true"><span>✦</span></div>
   <section class="activity-panel" id="myReportsPanel">
@@ -360,6 +365,7 @@ footer{
     </details>
     <div id="myReportsSummary" aria-live="polite"></div>
     <div id="myReportsList" aria-live="polite"></div>
+    <div class="share-export-actions"><button type="button" id="exportReportPdfBtn" class="muted" style="background:#68776c">خروجی PDF / چاپ</button><button type="button" id="exportReportJpgBtn" class="muted" style="background:#98752c">دریافت تصویر JPG</button></div>
   </section>
 
 
@@ -1216,10 +1222,48 @@ async function loadMyReports(){
   });
 }
 
+
+async function shareProgramLink(){
+ const url='https://eitaa.com/mhdyar_app/yaran_emamzaman';
+ const intro='برنامک «یاران امام زمان (عج)»؛ برای ثبت اعمال روزانه، خودسازی و تقویت ارتباط معنوی با امام زمان (عج).';
+ try{if(navigator.share){await navigator.share({title:'یاران امام زمان (عج)',text:intro,url});}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(intro+' '+url);alert('متن معرفی و لینک برنامک کپی شد؛ می‌توانید آن را در ایتا ارسال کنید.');}
+ else{prompt('متن و لینک معرفی را کپی کنید:',intro+' '+url);}}
+ catch(error){if(error&&error.name!=='AbortError')alert('اشتراک‌گذاری انجام نشد. لینک برنامک: '+url);}
+}
+function exportMyReportPDF(){
+ const list=document.getElementById('myReportsList');
+ if(!list||!list.textContent.trim()){alert('ابتدا گزارش خود را نمایش دهید.');return;}
+ window.print();
+}
+function exportMyReportJPG(){
+ const summary=document.getElementById('myReportsSummary'),list=document.getElementById('myReportsList');
+ if(!list||!list.textContent.trim()){alert('ابتدا گزارش خود را نمایش دهید.');return;}
+ const lines=['گزارش فعالیت‌های من | یاران امام زمان (عج)'];
+ if(summary)lines.push(summary.innerText||summary.textContent);
+ const days=[...list.querySelectorAll('.report-day')];
+ days.forEach(day=>lines.push(day.innerText||day.textContent));
+ if(!days.length)lines.push(list.innerText||list.textContent);
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),width=1000,pad=58,lineHeight=44,maxWidth=width-pad*2;
+ ctx.font='28px Vazirmatn, Tahoma, sans-serif';
+ const wrapped=[];
+ lines.forEach(line=>{let current='';String(line).split(' ').forEach(word=>{const test=current?current+' '+word:word;if(ctx.measureText(test).width>maxWidth&&current){wrapped.push(current);current=word;}else current=test;});if(current)wrapped.push(current);});
+ canvas.width=width;canvas.height=Math.max(360,pad*2+wrapped.length*lineHeight+40);
+ ctx.fillStyle='#f1f5ef';ctx.fillRect(0,0,width,canvas.height);ctx.fillStyle='#075c3c';ctx.fillRect(0,0,width,112);
+ ctx.fillStyle='#fff';ctx.font='bold 30px Vazirmatn, Tahoma, sans-serif';ctx.textAlign='right';ctx.fillText(lines[0],width-pad,70);
+ ctx.fillStyle='#243b2c';ctx.font='24px Vazirmatn, Tahoma, sans-serif';let y=164;
+ wrapped.slice(1).forEach(line=>{ctx.fillText(line,width-pad,y);y+=lineHeight;});
+ ctx.fillStyle='#98752c';ctx.fillRect(pad,canvas.height-48,width-pad*2,2);
+ const a=document.createElement('a');a.download='gozaresh-yaran-emam-zaman.jpg';a.href=canvas.toDataURL('image/jpeg',.92);a.click();
+}
+
 populatePersianYearOptions();
 document.getElementById('reportPeriod').addEventListener('change', updateReportFilterFields);
 updateReportFilterFields();
 document.getElementById('loadMyReportsBtn').addEventListener('click', loadMyReports);
+document.getElementById('shareProgramBtn').addEventListener('click', shareProgramLink);
+document.getElementById('exportReportPdfBtn').addEventListener('click', exportMyReportPDF);
+document.getElementById('exportReportJpgBtn').addEventListener('click', exportMyReportJPG);
 document.getElementById('openMyReportsBtn').addEventListener('click', () => {
   const panel = document.getElementById('myReportsPanel');
   panel.hidden = false;
