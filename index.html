@@ -261,6 +261,7 @@ footer{
 .share-export-actions button{font-size:13px;padding:11px}
 @media print{body *{visibility:hidden!important}#myReportsPanel,#myReportsPanel *{visibility:visible!important}#myReportsPanel{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;box-shadow:none!important;border:0!important}#myReportsPanel .report-filter-accordion,#myReportsPanel .share-export-actions{display:none!important}#myReportsPanel .report-day{break-inside:avoid}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
@@ -361,6 +362,7 @@ footer{
     <div id="myReportsSummary" aria-live="polite"></div>
     <div id="myReportsList" aria-live="polite"></div>
     <div class="share-export-actions"><button type="button" id="exportReportPdfBtn" class="muted" style="background:#68776c">خروجی PDF / چاپ</button><button type="button" id="exportReportJpgBtn" class="muted" style="background:#98752c">دریافت تصویر JPG</button></div>
+    <div id="reportExportOutput" hidden style="margin-top:12px;padding:10px;background:#f7faf6;border:1px solid #dce8da;border-radius:10px"></div>
   </section>
 
 
@@ -1313,30 +1315,52 @@ async function shareProgramLink(){
   window.open(eitaaShareUrl,'_blank');
  }
 }
-function exportMyReportPDF(){
+function getReportExportArea(){
+ const panel=document.getElementById('myReportsPanel');
  const list=document.getElementById('myReportsList');
- if(!list||!list.textContent.trim()){alert('ابتدا گزارش خود را نمایش دهید.');return;}
- window.print();
+ if(!list||!list.textContent.trim()){alert('ابتدا گزارش خود را نمایش دهید.');return null;}
+ const area=document.createElement('div');
+ area.dir='rtl';
+ area.style.cssText='background:#fff;color:#243b2c;padding:24px;font-family:Vazirmatn,Tahoma,sans-serif;line-height:2;text-align:right;width:100%;box-sizing:border-box';
+ const heading=document.createElement('h2');heading.textContent='گزارش فعالیت‌های من | یاران امام زمان (عج)';heading.style.cssText='color:#075c3c;border-bottom:3px solid #98752c;padding-bottom:12px';
+ area.appendChild(heading);
+ const summary=document.getElementById('myReportsSummary');
+ if(summary&&summary.textContent.trim()){const p=document.createElement('div');p.textContent=summary.innerText||summary.textContent;p.style.marginBottom='16px';area.appendChild(p);}
+ [...list.querySelectorAll('.report-day')].forEach(day=>{const card=document.createElement('div');card.style.cssText='border:1px solid #dce8da;border-radius:10px;padding:10px 14px;margin:8px 0;break-inside:avoid';const h=document.createElement('strong');h.textContent=day.querySelector('summary')?.textContent||'';const body=document.createElement('div');body.textContent=day.querySelector('.report-items')?.textContent||'';card.append(h,body);area.appendChild(card);});
+ if(!area.querySelector('div')){const p=document.createElement('p');p.textContent=list.innerText||list.textContent;area.appendChild(p);}
+ return area;
+}
+async function exportMyReportPDF(){
+ const area=getReportExportArea();if(!area)return;
+ const output=document.getElementById('reportExportOutput');
+ output.replaceChildren();output.hidden=false;
+ const status=document.createElement('p');status.textContent='در حال آماده‌سازی فایل PDF...';output.appendChild(status);
+ try{
+  if(typeof html2pdf!=='function')throw new Error('کتابخانه PDF بارگذاری نشده است');
+  const blob=await html2pdf().set({margin:8,filename:'gozaresh-yaran-emam-zaman.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(area).outputPdf('blob');
+  const url=URL.createObjectURL(blob);output.replaceChildren();
+  const link=document.createElement('a');link.href=url;link.download='gozaresh-yaran-emam-zaman.pdf';link.textContent='دریافت فایل PDF';link.style.cssText='display:block;padding:12px;background:#075c3c;color:white;text-align:center;border-radius:9px;margin:8px 0';output.appendChild(link);
+  const frame=document.createElement('iframe');frame.src=url;frame.title='پیش‌نمایش PDF';frame.style.cssText='width:100%;height:65vh;border:1px solid #dce8da;border-radius:8px';output.appendChild(frame);
+  output.scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(e){status.textContent='ساخت PDF در این گوشی انجام نشد. لطفاً تصویر JPG را دریافت کنید یا گزارش را در مرورگر اصلی باز کنید.';console.error(e);}
 }
 function exportMyReportJPG(){
- const summary=document.getElementById('myReportsSummary'),list=document.getElementById('myReportsList');
- if(!list||!list.textContent.trim()){alert('ابتدا گزارش خود را نمایش دهید.');return;}
- const lines=['گزارش فعالیت‌های من | یاران امام زمان (عج)'];
- if(summary)lines.push(summary.innerText||summary.textContent);
- const days=[...list.querySelectorAll('.report-day')];
- days.forEach(day=>lines.push(day.innerText||day.textContent));
- if(!days.length)lines.push(list.innerText||list.textContent);
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),width=1000,pad=58,lineHeight=44,maxWidth=width-pad*2;
- ctx.font='28px Vazirmatn, Tahoma, sans-serif';
- const wrapped=[];
+ const area=getReportExportArea();if(!area)return;
+ const output=document.getElementById('reportExportOutput');output.replaceChildren();output.hidden=false;
+ const lines=[...area.querySelectorAll('h2,div')].map(el=>el.innerText||el.textContent).filter(Boolean);
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),width=1200,pad=60,lineHeight=48,maxWidth=width-pad*2;
+ ctx.font='30px Vazirmatn,Tahoma,sans-serif';const wrapped=[];
  lines.forEach(line=>{let current='';String(line).split(' ').forEach(word=>{const test=current?current+' '+word:word;if(ctx.measureText(test).width>maxWidth&&current){wrapped.push(current);current=word;}else current=test;});if(current)wrapped.push(current);});
- canvas.width=width;canvas.height=Math.max(360,pad*2+wrapped.length*lineHeight+40);
- ctx.fillStyle='#f1f5ef';ctx.fillRect(0,0,width,canvas.height);ctx.fillStyle='#075c3c';ctx.fillRect(0,0,width,112);
- ctx.fillStyle='#fff';ctx.font='bold 30px Vazirmatn, Tahoma, sans-serif';ctx.textAlign='right';ctx.fillText(lines[0],width-pad,70);
- ctx.fillStyle='#243b2c';ctx.font='24px Vazirmatn, Tahoma, sans-serif';let y=164;
+ canvas.width=width;canvas.height=Math.max(420,pad*2+wrapped.length*lineHeight+50);
+ ctx.fillStyle='#f1f5ef';ctx.fillRect(0,0,width,canvas.height);ctx.fillStyle='#075c3c';ctx.fillRect(0,0,width,125);
+ ctx.fillStyle='#fff';ctx.font='bold 34px Vazirmatn,Tahoma,sans-serif';ctx.textAlign='right';ctx.fillText('گزارش فعالیت‌های من | یاران امام زمان (عج)',width-pad,78);
+ ctx.fillStyle='#243b2c';ctx.font='27px Vazirmatn,Tahoma,sans-serif';let y=180;
  wrapped.slice(1).forEach(line=>{ctx.fillText(line,width-pad,y);y+=lineHeight;});
- ctx.fillStyle='#98752c';ctx.fillRect(pad,canvas.height-48,width-pad*2,2);
- const a=document.createElement('a');a.download='gozaresh-yaran-emam-zaman.jpg';a.href=canvas.toDataURL('image/jpeg',.92);a.click();
+ ctx.fillStyle='#98752c';ctx.fillRect(pad,canvas.height-50,width-pad*2,3);
+ const url=canvas.toDataURL('image/jpeg',.94);const img=document.createElement('img');img.src=url;img.alt='تصویر گزارش فعالیت‌های من';img.style.cssText='display:block;width:100%;height:auto;border:1px solid #dce8da;border-radius:8px;margin:10px 0';
+ const note=document.createElement('p');note.textContent='برای ذخیره در گوشی، تصویر را چند لحظه لمس کنید و گزینه «ذخیره تصویر» را بزنید.';note.style.cssText='font-size:13px;text-align:center;color:#075c3c';
+ const link=document.createElement('a');link.href=url;link.download='gozaresh-yaran-emam-zaman.jpg';link.textContent='تلاش برای دریافت فایل JPG';link.style.cssText='display:block;padding:12px;background:#98752c;color:white;text-align:center;border-radius:9px;margin:8px 0';
+ output.append(note,img,link);output.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 populatePersianYearOptions();
