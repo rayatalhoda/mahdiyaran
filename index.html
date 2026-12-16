@@ -233,6 +233,18 @@ footer{
 .message-meta{font-size:11px;color:#778477;margin-bottom:7px;line-height:1.8}
 .message-body{font-size:13px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
 
+
+.ornamental-divider{display:flex;align-items:center;justify-content:center;gap:12px;max-width:270px;margin:19px auto 15px;color:#b79a53;font-size:17px;line-height:1}
+.ornamental-divider::before,.ornamental-divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#c7ad70,transparent)}
+.ornamental-divider span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid #d8c58f;border-radius:50%;font-size:11px;background:#fbfaf4;box-shadow:0 1px 4px #8b74401a}
+.message-full-text{margin-top:8px}
+.message-full-text summary{display:inline-block;color:#08734a;font-size:12px;font-weight:700;cursor:pointer;list-style:none;padding:4px 0}
+.message-full-text summary::-webkit-details-marker{display:none}
+.message-full-text summary::after{content:"＋";margin-right:7px;color:#b79a53}
+.message-full-text[open] summary::after{content:"−"}
+.message-full-text p{margin:7px 0 0;padding:9px 10px;border-radius:9px;background:#f5f8f2;font-size:13px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.messages-more{display:block;width:auto;min-width:145px;margin:13px auto 5px;padding:10px 18px;background:#68776c;font-size:13px;box-shadow:none}
+
 #reportMonth[hidden], #reportYear[hidden], #reportCustomDates[hidden]{display:none !important}
 
 .help-privacy{margin:18px 0;padding:16px;border:1px solid #dce5dc;border-radius:14px;background:#fff}
@@ -266,6 +278,7 @@ footer{
     <p id="authStatus" role="status" aria-live="polite">در حال آماده‌سازی ورود امن...</p>
   </section>
 
+  <div class="ornamental-divider" aria-hidden="true"><span>✦</span></div>
   <h3 class="section-title">🌿 برنامهٔ روزانهٔ من</h3>
   <div class="activity-accordions">
     <details id="doingPanel" class="activity-panel activity-accordion">
@@ -285,6 +298,7 @@ footer{
     </details>
   </div>
 
+  <div class="ornamental-divider" aria-hidden="true"><span>✦</span></div>
   <section class="progress">
     <p>انتخاب‌های امروز: <strong id="count">۰</strong></p>
     <div class="track"><div class="fill" id="fill"></div></div>
@@ -292,6 +306,7 @@ footer{
   <button type="button" id="saveActivitiesBtn">ثبت فعالیت‌های امروز</button>
   <p id="saveStatus" class="storage-note" role="status" aria-live="polite">پس از انتخاب فعالیت‌ها، دکمه ثبت را بزنید.</p>
 
+  <div class="ornamental-divider" aria-hidden="true"><span>✦</span></div>
   <section id="messagesPanel" class="activity-panel" hidden>
     <h3 class="section-title">پیام‌ها و اطلاعیه‌ها</h3>
     <p id="messagesIntro" class="panel-intro">پیام‌ها و اطلاعیه‌های مدیر هیئت در این بخش نمایش داده می‌شود.</p>
@@ -306,6 +321,7 @@ footer{
   </section>
   <button type="button" id="openMyReportsBtn" class="muted" style="background:#68776c">رفتن به سوابق من</button>
 
+  <div class="ornamental-divider" aria-hidden="true"><span>✦</span></div>
   <section class="activity-panel" id="myReportsPanel">
     <h3 class="section-title">گزارش فعالیت‌های من</h3>
     <p class="panel-intro">گزارش فقط برای حساب خودتان نمایش داده می‌شود.</p>
@@ -344,6 +360,7 @@ footer{
 
 
 
+  <div class="ornamental-divider" aria-hidden="true"><span>✦</span></div>
   <section id="adminPanel" class="activity-panel" hidden>
     <h3 class="section-title">آمار کلی هیئت</h3>
     <p class="panel-intro">آمار کلی به‌صورت تجمیعی نمایش داده می‌شود. مدیر همچنین می‌تواند گزارش فعالیت عضو انتخاب‌شده را مشاهده کند.</p>
@@ -674,7 +691,7 @@ async function loadMessages(){
   list.replaceChildren();
   const {data:messages,error}=await supabaseClient.from('messages')
     .select('id,sender_id,recipient_id,is_broadcast,body,created_at')
-    .order('created_at',{ascending:false}).limit(100);
+    .order('created_at',{ascending:false}).limit(500);
   if(error){
     console.error('Messages load error:',error);
     list.textContent='دریافت پیام‌ها انجام نشد.';
@@ -684,28 +701,49 @@ async function loadMessages(){
     list.textContent='هنوز پیامی ثبت نشده است.';
     return;
   }
-  messages.forEach(message=>{
-    const card=document.createElement('article');card.className='message-card';
-    const meta=document.createElement('div');meta.className='message-meta';
-    let label;
-    if(message.is_broadcast) label='اطلاعیه عمومی مدیر';
-    else if(message.sender_id===messagingUserId) label='پیام شما';
-    else if(messagingIsAdmin) label='از طرف: '+(messagingPeople.get(message.sender_id)||'شرکت‌کننده');
-    else label='پیام مدیر هیئت';
-    meta.textContent=label+' · '+new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short'}).format(new Date(message.created_at));
-    const body=document.createElement('div');body.className='message-body';body.textContent=message.body;
-    card.append(meta,body);
-    if(messagingIsAdmin || message.sender_id===messagingUserId){
-      const remove=document.createElement('button');
-      remove.type='button';
-      remove.className='muted';
-      remove.textContent='حذف پیام';
-      remove.style.cssText='margin-top:9px;background:#8b3f3f;padding:7px 12px;font-size:12px';
-      remove.addEventListener('click',()=>deleteMessage(message.id,remove));
-      card.append(remove);
+
+  let showAllMessages=false;
+  const renderMessages=()=>{
+    list.replaceChildren();
+    const visibleMessages=showAllMessages?messages:messages.slice(0,5);
+    visibleMessages.forEach(message=>{
+      const card=document.createElement('article');card.className='message-card';
+      const meta=document.createElement('div');meta.className='message-meta';
+      let label;
+      if(message.is_broadcast) label='اطلاعیه عمومی مدیر';
+      else if(message.sender_id===messagingUserId) label='پیام شما';
+      else if(messagingIsAdmin) label='از طرف: '+(messagingPeople.get(message.sender_id)||'شرکت‌کننده');
+      else label='پیام مدیر هیئت';
+      meta.textContent=label+' · '+new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short'}).format(new Date(message.created_at));
+      const fullText=document.createElement('details');fullText.className='message-full-text';
+      const fullTextLabel=document.createElement('summary');fullTextLabel.textContent='مشاهده متن کامل';
+      const body=document.createElement('p');body.textContent=message.body;
+      fullText.append(fullTextLabel,body);
+      card.append(meta,fullText);
+      if(messagingIsAdmin || message.sender_id===messagingUserId){
+        const remove=document.createElement('button');
+        remove.type='button';
+        remove.className='muted';
+        remove.textContent='حذف پیام';
+        remove.style.cssText='margin-top:9px;background:#8b3f3f;padding:7px 12px;font-size:12px';
+        remove.addEventListener('click',()=>deleteMessage(message.id,remove));
+        card.append(remove);
+      }
+      list.append(card);
+    });
+    if(messages.length>5){
+      const more=document.createElement('button');
+      more.type='button';
+      more.className='messages-more';
+      more.textContent=showAllMessages?'نمایش ۵ پیام آخر':'مشاهده همه پیام‌ها ('+messages.length.toLocaleString('fa-IR')+')';
+      more.addEventListener('click',()=>{
+        showAllMessages=!showAllMessages;
+        renderMessages();
+      });
+      list.append(more);
     }
-    list.append(card);
-  });
+  };
+  renderMessages();
 }
 async function deleteMessage(messageId,button){
   if(!confirm('آیا از حذف این پیام مطمئن هستید؟')) return;
