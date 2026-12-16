@@ -589,6 +589,9 @@ function renderOfflineActivities(){
   const auth = document.getElementById('authStatus');
   if(auth && /آماده‌سازی|بررسی هویت/.test(auth.textContent||'')) auth.textContent = 'حالت آفلاین: مشاهده آزاد است. برای ثبت از داخل ایتا باز کنید.';
 }
+
+// نمایش فوری فعالیت‌ها؛ پیش از پایان ورود و دریافت اطلاعات آنلاین
+renderOfflineActivities();
 async function loadActivities(){
   const status = document.getElementById('saveStatus');
   if(!supabaseClient){ renderOfflineActivities(); return; }
@@ -1298,7 +1301,7 @@ document.getElementById('openMyReportsBtn').addEventListener('click', () => {
 document.getElementById('saveActivitiesBtn').addEventListener('click', saveTodayActivities);
 updateProgress();
 
-renderOfflineActivities();
+
 loginWithEitaa();
 
 document.getElementById('today').textContent =
