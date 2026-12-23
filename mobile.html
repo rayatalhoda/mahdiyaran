@@ -1249,11 +1249,8 @@ document.getElementById('today').textContent =
   let retryTimer = null;
 
   function getScrollPosition() {
-    return Math.max(
-      window.scrollY || 0,
-      document.documentElement ? document.documentElement.scrollTop : 0,
-      document.body ? document.body.scrollTop : 0
-    );
+    const scrollingElement = document.scrollingElement || document.documentElement;
+    return scrollingElement ? scrollingElement.scrollTop : (window.scrollY || 0);
   }
 
   function syncBackButton() {
@@ -1281,10 +1278,6 @@ document.getElementById('today').textContent =
       } else {
         if (typeof backButton.hide === 'function') backButton.hide();
       }
-      console.info('Eitaa BackButton diagnostic:', {
-        sdkVersion: webApp.version || 'unknown',
-        isVisible: backButton.isVisible
-      });
 
       if (retryTimer !== null) {
         window.clearInterval(retryTimer);
@@ -1299,6 +1292,8 @@ document.getElementById('today').textContent =
 
   window.addEventListener('scroll', syncBackButton, { passive: true });
   document.addEventListener('scroll', syncBackButton, { passive: true, capture: true });
+  window.addEventListener('scrollend', syncBackButton, { passive: true });
+  window.addEventListener('resize', syncBackButton, { passive: true });
   window.addEventListener('pageshow', syncBackButton);
   window.addEventListener('load', syncBackButton);
   document.addEventListener('DOMContentLoaded', syncBackButton);
