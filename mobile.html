@@ -1239,6 +1239,42 @@ loginWithEitaa();
 document.getElementById('today').textContent =
   'امروز: ' + new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year:'numeric', month:'long', day:'numeric' }).format(new Date());
 
+
+ 
+// Eitaa BackButton: hidden at the top-level view; shown while browsing lower sections.
+(function setupEitaaBackButton() {
+  let backButton = null;
+  let registered = false;
+
+  function syncBackButton() {
+    try {
+      const webApp = window.Eitaa && window.Eitaa.WebApp;
+      backButton = webApp && webApp.BackButton ? webApp.BackButton : null;
+      if (!backButton) return;
+
+      if (!registered && typeof backButton.onClick === 'function') {
+        backButton.onClick(() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        registered = true;
+      }
+
+      if (window.scrollY > 120) {
+        if (typeof backButton.show === 'function') backButton.show();
+      } else {
+        if (typeof backButton.hide === 'function') backButton.hide();
+      }
+    } catch (error) {
+      console.warn('Eitaa BackButton unavailable:', error);
+    }
+  }
+
+  window.addEventListener('scroll', syncBackButton, { passive: true });
+  window.addEventListener('pageshow', syncBackButton);
+  document.addEventListener('DOMContentLoaded', syncBackButton);
+  syncBackButton();
+})();
+
 </script>
 
 <section class="help-privacy" id="helpPrivacyPanel" aria-label="راهنما، حریم خصوصی و پشتیبانی">
