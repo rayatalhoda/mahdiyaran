@@ -1358,26 +1358,42 @@ document.getElementById('today').textContent =
 
 <script>window.__CF$cv$params={r:'a67a87d00f77b1c0',t:'MTc5Njg4NzY4Mg==',u:'01a25eda1fb776819a6de8f3e96d535d',ut:'CtQzH5txRNUFj6WEpWDB49k9504X6pVq1uoSuXcF5OnSFH8ilxi_mu7xsLPvezENZRzlh1LaU9Rae_Ztg3oaB-pEdOBs3TKVOhSfVI__yPjfUcJ0MwIz6zyckWKmxMBMuGUjgGbxvuUKQEFjvxMU15cgbdZjQZ2H4RFzNhvZO8X5ChsXodvbL1jRh7vpGzJFtw',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a67a87d00f77b1c0',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();
  
-// Eitaa BackButton: retry until the Eitaa SDK is ready, then sync visibility.
+// Eitaa BackButton: initialize the SDK and track both page and nested scrolling.
 (function setupEitaaBackButton() {
   let backButton = null;
   let registered = false;
+  let readySent = false;
   let retryTimer = null;
+
+  function getScrollPosition() {
+    return Math.max(
+      window.scrollY || 0,
+      document.documentElement ? document.documentElement.scrollTop : 0,
+      document.body ? document.body.scrollTop : 0
+    );
+  }
 
   function syncBackButton() {
     try {
       const webApp = window.Eitaa && window.Eitaa.WebApp;
       if (!webApp || !webApp.BackButton) return false;
 
+      if (!readySent && typeof webApp.ready === 'function') {
+        webApp.ready();
+        readySent = true;
+      }
+
       backButton = webApp.BackButton;
       if (!registered && typeof backButton.onClick === 'function') {
         backButton.onClick(() => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
         });
         registered = true;
       }
 
-      if (window.scrollY > 120) {
+      if (getScrollPosition() > 120) {
         if (typeof backButton.show === 'function') backButton.show();
       } else {
         if (typeof backButton.hide === 'function') backButton.hide();
@@ -1395,6 +1411,7 @@ document.getElementById('today').textContent =
   }
 
   window.addEventListener('scroll', syncBackButton, { passive: true });
+  document.addEventListener('scroll', syncBackButton, { passive: true, capture: true });
   window.addEventListener('pageshow', syncBackButton);
   window.addEventListener('load', syncBackButton);
   document.addEventListener('DOMContentLoaded', syncBackButton);
