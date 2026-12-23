@@ -1393,9 +1393,11 @@ document.getElementById('today').textContent =
         registered = true;
       }
 
-      // Temporary diagnostic: force the native Eitaa BackButton visible
-      // to verify that the SDK control is actually rendered by the Eitaa client.
-      if (typeof backButton.show === 'function') backButton.show();
+      if (getScrollPosition() > 120) {
+        if (typeof backButton.show === 'function') backButton.show();
+      } else {
+        if (typeof backButton.hide === 'function') backButton.hide();
+      }
       console.info('Eitaa BackButton diagnostic:', {
         sdkVersion: webApp.version || 'unknown',
         isVisible: backButton.isVisible
