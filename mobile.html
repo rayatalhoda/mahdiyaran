@@ -1241,17 +1241,18 @@ document.getElementById('today').textContent =
 
 
  
-// Eitaa BackButton: hidden at the top-level view; shown while browsing lower sections.
+// Eitaa BackButton: retry until the Eitaa SDK is ready, then sync visibility.
 (function setupEitaaBackButton() {
   let backButton = null;
   let registered = false;
+  let retryTimer = null;
 
   function syncBackButton() {
     try {
       const webApp = window.Eitaa && window.Eitaa.WebApp;
-      backButton = webApp && webApp.BackButton ? webApp.BackButton : null;
-      if (!backButton) return;
+      if (!webApp || !webApp.BackButton) return false;
 
+      backButton = webApp.BackButton;
       if (!registered && typeof backButton.onClick === 'function') {
         backButton.onClick(() => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1264,15 +1265,32 @@ document.getElementById('today').textContent =
       } else {
         if (typeof backButton.hide === 'function') backButton.hide();
       }
+
+      if (retryTimer !== null) {
+        window.clearInterval(retryTimer);
+        retryTimer = null;
+      }
+      return true;
     } catch (error) {
       console.warn('Eitaa BackButton unavailable:', error);
+      return false;
     }
   }
 
   window.addEventListener('scroll', syncBackButton, { passive: true });
   window.addEventListener('pageshow', syncBackButton);
+  window.addEventListener('load', syncBackButton);
   document.addEventListener('DOMContentLoaded', syncBackButton);
-  syncBackButton();
+
+  if (!syncBackButton()) {
+    retryTimer = window.setInterval(syncBackButton, 250);
+    window.setTimeout(() => {
+      if (retryTimer !== null) {
+        window.clearInterval(retryTimer);
+        retryTimer = null;
+      }
+    }, 15000);
+  }
 })();
 
 </script>
