@@ -1358,17 +1358,18 @@ document.getElementById('today').textContent =
 
 <script>window.__CF$cv$params={r:'a67a87d00f77b1c0',t:'MTc5Njg4NzY4Mg==',u:'01a25eda1fb776819a6de8f3e96d535d',ut:'CtQzH5txRNUFj6WEpWDB49k9504X6pVq1uoSuXcF5OnSFH8ilxi_mu7xsLPvezENZRzlh1LaU9Rae_Ztg3oaB-pEdOBs3TKVOhSfVI__yPjfUcJ0MwIz6zyckWKmxMBMuGUjgGbxvuUKQEFjvxMU15cgbdZjQZ2H4RFzNhvZO8X5ChsXodvbL1jRh7vpGzJFtw',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a67a87d00f77b1c0',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();
  
-// Eitaa BackButton: hidden at the top-level view; shown while browsing lower sections.
+// Eitaa BackButton: retry until the Eitaa SDK is ready, then sync visibility.
 (function setupEitaaBackButton() {
   let backButton = null;
   let registered = false;
+  let retryTimer = null;
 
   function syncBackButton() {
     try {
       const webApp = window.Eitaa && window.Eitaa.WebApp;
-      backButton = webApp && webApp.BackButton ? webApp.BackButton : null;
-      if (!backButton) return;
+      if (!webApp || !webApp.BackButton) return false;
 
+      backButton = webApp.BackButton;
       if (!registered && typeof backButton.onClick === 'function') {
         backButton.onClick(() => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1381,15 +1382,32 @@ document.getElementById('today').textContent =
       } else {
         if (typeof backButton.hide === 'function') backButton.hide();
       }
+
+      if (retryTimer !== null) {
+        window.clearInterval(retryTimer);
+        retryTimer = null;
+      }
+      return true;
     } catch (error) {
       console.warn('Eitaa BackButton unavailable:', error);
+      return false;
     }
   }
 
   window.addEventListener('scroll', syncBackButton, { passive: true });
   window.addEventListener('pageshow', syncBackButton);
+  window.addEventListener('load', syncBackButton);
   document.addEventListener('DOMContentLoaded', syncBackButton);
-  syncBackButton();
+
+  if (!syncBackButton()) {
+    retryTimer = window.setInterval(syncBackButton, 250);
+    window.setTimeout(() => {
+      if (retryTimer !== null) {
+        window.clearInterval(retryTimer);
+        retryTimer = null;
+      }
+    }, 15000);
+  }
 })();
 
 </script></body>
