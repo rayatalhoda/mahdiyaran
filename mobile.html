@@ -1346,5 +1346,43 @@ document.getElementById('today').textContent =
   </details>
 </section>
 
+
+<!-- Noaye Entezar: optional background audio; autoplay is attempted, with a tap fallback for WebViews. -->
+<audio id="noayeEntezarAudio" preload="none" loop playsinline>
+  <source src="https://upload.wikimedia.org/wikipedia/commons/5/5b/John_Bartmann_-_auspicious-flutes-master.ogg" type="audio/ogg">
+</audio>
+<button id="noayeEntezarToggle" type="button" aria-label="کنترل نوای انتظار"
+  style="position:fixed;z-index:9999;left:14px;bottom:18px;border:1px solid rgba(255,255,255,.35);border-radius:24px;padding:10px 14px;background:#145b46;color:#fff;font:inherit;font-size:13px;box-shadow:0 3px 12px rgba(0,0,0,.2);">
+  در حال آماده‌سازی نوای انتظار…
+</button>
+<script>
+(function () {
+  const audio = document.getElementById('noayeEntezarAudio');
+  const button = document.getElementById('noayeEntezarToggle');
+  if (!audio || !button) return;
+  audio.volume = 0.12;
+  let playing = false;
+  function paint() {
+    button.textContent = playing ? 'نوای انتظار: روشن' : 'پخش نوای انتظار';
+    button.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  }
+  audio.addEventListener('play', function () { playing = true; paint(); });
+  audio.addEventListener('pause', function () { playing = false; paint(); });
+  audio.addEventListener('error', function () {
+    button.textContent = 'پخش نوای انتظار در دسترس نیست';
+    button.disabled = true;
+    button.style.opacity = '.7';
+  });
+  button.addEventListener('click', async function () {
+    if (playing) { audio.pause(); return; }
+    try { await audio.play(); }
+    catch (e) { button.textContent = 'برای پخش دوباره لمس کنید'; }
+  });
+  audio.play().catch(function () {
+    button.textContent = 'پخش نوای انتظار';
+  });
+})();
+</script>
+
 </body>
 </html>
